@@ -70,7 +70,10 @@
                 <hr class="separator">
 
                 <button type="button" id="ajouter-joueur" class="btn-dans-parametre">Gérer les joueurs</button>
-                <button type="button" id="stat" class="btn-dans-parametre">Stats des joueurs</button>
+                <div class="cote-a-cote">
+                    <button type="button" id="stat" class="btn-dans-parametre">Stats</button>
+                    <button type="button" id="regles" class="btn-dans-parametre">Règles</button>
+                </div>
                 <button type="button" id="nouvelle-partie" class="btn-dans-parametre">Nouvelle partie</button>
                 <button type="button" class="btn-rouge" data-fermer>Fermer</button>
             </div>
@@ -137,11 +140,12 @@
                     <p id="resultat-somme"></p>
                     <p id="resultat-des"></p>
                 </div>
-                <ul id="resultat-joueurs"></ul>
+                <div id="resultat-joueurs"></div>
                 <p id="resultat-tranquilles"></p>
+                <button type="button" id="pourquoi" class="lien">Pourquoi ?</button>
                 <div class="pied">
                     <p id="resultat-suite" class="discret"></p>
-                    <button type="button" id="btn-sante" class="validation">Santé ! 🍻</button>
+                    <button type="button" id="btn-sante" class="validation" autofocus>Santé ! 🍻</button>
                 </div>
             </div>
         </dialog>
@@ -170,6 +174,20 @@
                 <div id="stats-contenu">
                     <!-- Classement ou fiche générés en JS -->
                 </div>
+                <div class="pied">
+                    <button type="button" class="btn-rouge" data-fermer>Fermer</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Règles -->
+        <dialog id="dialog-regles" class="tiroir plein-ecran" aria-labelledby="titre-regles">
+            <div class="vue">
+                <h2 id="titre-regles">Règles</h2>
+                <div id="regles-onglets" role="tablist" aria-label="Règles">
+                    <!-- Onglets générés en JS -->
+                </div>
+                <div id="regles-contenu" role="tabpanel" tabindex="0"></div>
                 <div class="pied">
                     <button type="button" class="btn-rouge" data-fermer>Fermer</button>
                 </div>

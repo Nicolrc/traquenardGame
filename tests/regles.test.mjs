@@ -93,6 +93,7 @@ test('Refs : toboggan et seuils du portail', () => {
     assert.deepEqual(jouer('classique', 'petite', { A: 7, B: 8 }, [3, 4]).refs, ['lumieres', 'toboggan']);
     assert.ok(jouer('donne', 'petite', { A: 12, B: 8 }, [3, 4]).refs.includes('portail'));
     assert.ok(!jouer('donne', 'moyenne', { A: 17, B: 12 }, [1, 4, 6]).refs.includes('portail'));
+    assert.ok(REFS.every(r => r.nom && r.situation));
     assert.equal(new Set(REFS.map(r => r.id)).size, REFS.length);
 });
 

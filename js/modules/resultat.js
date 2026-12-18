@@ -2,11 +2,31 @@ import { gorgeesTexte, phraseDes, phraseJoueur, phraseSomme, phraseTranquilles }
 import { MESSAGE_PAR_DEFAUT, getRef, messageRef } from './refs.js';
 import { UI, creer, creerBouton } from './ui.js';
 
+// Un encadré par joueur qui boit, le plus assoiffé en premier
+export function creerBuveurs(resultat)
+{
+    const surNom = resultat.refs.map(getRef).filter(ref => ref.surNom);
+    const buveurs = resultat.paris
+        .map(({ joueur }) => ({ joueur, total: resultat.gorgees[joueur].total }))
+        .filter(({ total }) => total > 0)
+        .sort((a, b) => b.total - a.total);
+
+    const liste = creer('ul', 'buveurs');
+    liste.append(...buveurs.map(({ joueur, total }) => {
+        const ligne = creer('li', resultat.perdants.includes(joueur) ? 'perdant' : '');
+        ligne.append(creer('h3', '', `${joueur} boit ${gorgeesTexte(total)}`));
+        surNom.filter(ref => ref.concernes(resultat).includes(joueur))
+            .forEach(ref => ligne.append(creer('span', 'etiquette', messageRef(ref, resultat))));
+        ligne.append(creer('p', '', phraseJoueur(resultat, joueur)));
+        return ligne;
+    }));
+    return liste;
+}
+
 export function ouvrirResultat(resultat)
 {
     const refs = resultat.refs.map(getRef);
     const [titre, ...autres] = refs.filter(ref => !ref.surNom);
-    const surNom = refs.filter(ref => ref.surNom);
     const ecrire = (id, texte) => {
         document.getElementById(id).textContent = texte;
     };
@@ -17,19 +37,7 @@ export function ouvrirResultat(resultat)
     ecrire('resultat-somme', phraseSomme(resultat));
     ecrire('resultat-des', phraseDes(resultat));
 
-    // Seulement ceux qui boivent, le plus assoiffé en premier
-    const buveurs = resultat.paris
-        .map(({ joueur }) => ({ joueur, total: resultat.gorgees[joueur].total }))
-        .filter(({ total }) => total > 0)
-        .sort((a, b) => b.total - a.total);
-    document.getElementById('resultat-joueurs').replaceChildren(...buveurs.map(({ joueur, total }) => {
-        const ligne = creer('li', resultat.perdants.includes(joueur) ? 'perdant' : '');
-        ligne.append(creer('h3', '', `${joueur} boit ${gorgeesTexte(total)}`));
-        surNom.filter(ref => ref.concernes(resultat).includes(joueur))
-            .forEach(ref => ligne.append(creer('span', 'etiquette', messageRef(ref, resultat))));
-        ligne.append(creer('p', '', phraseJoueur(resultat, joueur)));
-        return ligne;
-    }));
+    document.getElementById('resultat-joueurs').replaceChildren(creerBuveurs(resultat));
 
     ecrire('resultat-tranquilles', phraseTranquilles(resultat));
     ecrire('resultat-suite', `${resultat.prochainALaMain} reprend la main.`);

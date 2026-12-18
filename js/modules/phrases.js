@@ -53,7 +53,7 @@ export function phraseJoueur(manche, joueur)
 
     if(ecart > 0)
     {
-        const debut = `Il a dit ${pari}, il était à ${ecart} du résultat.`;
+        const debut = `Tu as dit ${pari}, tu étais à ${ecart} du résultat.`;
         if(bonus > 0)
         {
             return `${debut} Avec le ${nomBonus(manche)} : ${ecart} + ${bonus} = ${total}.`;
@@ -64,10 +64,10 @@ export function phraseJoueur(manche, joueur)
     {
         const { donneur } = manche.distribution;
         return donneur === joueur
-            ? `Il a dit ${pari}, pile le résultat, et il s'est servi lui-même.`
-            : `Il a dit ${pari}. C'est un cadeau de ${donneur}.`;
+            ? `Tu as dit ${pari}, pile le résultat, et tu en as gardé pour toi.`
+            : `Tu as dit ${pari}. C'est un cadeau de ${donneur}.`;
     }
-    return `Il a dit ${pari}. C'est la faute du ${nomBonus(manche)}.`;
+    return `Tu as dit ${pari}. C'est la faute du ${nomBonus(manche)}.`;
 }
 
 // Ceux qui ne boivent pas, ou '' si tout le monde boit

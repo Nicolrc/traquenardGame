@@ -1,3 +1,4 @@
+import { EcranRegles } from './modules/ecranRegles.js';
 import { EcranStats } from './modules/ecranStats.js';
 import { etat } from './modules/etat.js';
 import { Joueurs } from './modules/joueurs.js';
@@ -13,6 +14,7 @@ const surEnvoi = (id, action) => document.getElementById(id).addEventListener('s
 
 UI.init();
 EcranStats.init();
+EcranRegles.init();
 Joueurs.init();
 jeu.chargerReglages();
 Joueurs.afficher();
@@ -31,6 +33,11 @@ surClic('ajouter-joueur', () => {
 surClic('stat', () => {
     UI.fermer('menu-parametres');
     EcranStats.ouvrir();
+});
+
+surClic('regles', () => {
+    UI.fermer('menu-parametres');
+    EcranRegles.ouvrir();
 });
 
 surClic('nouvelle-partie', () => {
@@ -76,6 +83,8 @@ distribution.addEventListener('close', () => {
 });
 
 // === Résultat ===
+// Les règles s'ouvrent par-dessus : en les fermant, on revient au résultat
+surClic('pourquoi', () => EcranRegles.ouvrir());
 surClic('btn-sante', () => {
     UI.fermer('dialog-resultat');
     jeu.etapeSuivante();
