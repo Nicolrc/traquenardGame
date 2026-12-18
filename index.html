@@ -89,13 +89,29 @@
             </form>
         </dialog>
 
+        <!-- La Donne : distribution des gorgées -->
+        <dialog id="dialog-distribution" class="tiroir" aria-labelledby="titre-distribution" closedby="none">
+            <div class="vue">
+                <h2 id="titre-distribution">Somme exacte, régale !</h2>
+                <p id="nom-donneur" class="gros-nom"></p>
+                <p id="reste-a-donner" role="status"></p>
+                <ul id="liste-distribution" class="liste-joueur"></ul>
+                <p id="distribution-interdits" class="discret"></p>
+                <div class="pied">
+                    <button type="button" id="valider-distribution" class="validation">Valider</button>
+                </div>
+            </div>
+        </dialog>
+
         <!-- Résultat de la manche -->
         <dialog id="dialog-resultat" class="tiroir" aria-labelledby="titre-resultat">
             <div class="vue">
-                <h2 id="titre-resultat">Résultat</h2>
+                <h2 id="titre-resultat"></h2>
+                <div id="resultat-refs"></div>
                 <p id="resultat-somme"></p>
                 <ul id="resultat-joueurs"></ul>
                 <div class="pied">
+                    <p id="resultat-suite" class="discret"></p>
                     <button type="button" id="btn-sante" class="validation">Santé ! 🍻</button>
                 </div>
             </div>

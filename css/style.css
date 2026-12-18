@@ -419,6 +419,118 @@ dialog::backdrop
 }
 
 /*===========================================================================*/
+/* Résultat de la manche et distribution */
+/*===========================================================================*/
+#dialog-resultat,
+#dialog-distribution
+{
+    text-align: center;
+}
+
+#titre-resultat
+{
+    font-size: 28px;
+    line-height: 1.15;
+    color: var(--rouge);
+    text-shadow: 2px 2px 0 var(--encre);
+}
+
+#resultat-refs
+{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+#resultat-refs:empty
+{
+    display: none;
+}
+
+#resultat-refs .etiquette
+{
+    margin: 0;
+    font-size: 15px;
+}
+
+#resultat-joueurs
+{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+#resultat-joueurs li
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 12px;
+    border: 2px solid var(--bleu);
+    border-radius: 10px;
+}
+
+#resultat-joueurs .perdant
+{
+    border-color: var(--rouge);
+}
+
+.detail
+{
+    margin-top: 4px;
+    font-size: 14px;
+    opacity: .8;
+}
+
+.gorgees
+{
+    flex: none;
+    min-width: 48px;
+    padding: 6px;
+    font-size: 28px;
+    text-align: center;
+    color: var(--jaune);
+    background-color: var(--encre);
+    border-radius: 10px;
+}
+
+.gorgees.sec
+{
+    color: inherit;
+    background: none;
+    opacity: .5;
+}
+
+#liste-distribution
+{
+    text-align: left;
+}
+
+.btn-compteur
+{
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 26px;
+    color: white;
+    background-color: var(--bleu);
+    border: 3px solid var(--encre);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.compteur
+{
+    min-width: 28px;
+    font-size: 26px;
+    text-align: center;
+}
+
+/*===========================================================================*/
 /* Menu paramètres : tiroir latéral */
 /*===========================================================================*/
 .parameter

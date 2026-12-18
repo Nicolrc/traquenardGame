@@ -1,7 +1,8 @@
 import { DES_SVG } from './desSvg.js';
 import { etat, getNbDes, getPari, getParieur } from './etat.js';
 import { Joueurs } from './joueurs.js';
-import { CAISSES, MODES, calculerManche, getPlage } from './regles.js';
+import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage } from './regles.js';
+import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
 import { UI, creer } from './ui.js';
 
 const NB_DES_MAX = 6;
@@ -173,7 +174,27 @@ export const jeu =
     {
         etat.des = Array.from({ length: getNbDes() }, () => Math.floor(Math.random() * 6) + 1);
         etat.resultat = calculerManche(etat);
-        this.terminerManche();
+
+        if(etat.resultat.aDistribuer)
+        {
+            etat.phase = 'distribution';
+            this.afficher();
+            this.demanderDistribution();
+        }
+        else
+        {
+            this.terminerManche();
+        }
+    },
+
+    // La Donne : on ne sort de cet écran qu'une fois tout réparti
+    demanderDistribution()
+    {
+        ouvrirDistribution(etat.resultat, (repartition) => {
+            etat.resultat = appliquerDistribution(etat.resultat, repartition);
+            this.terminerManche();
+            UI.fermer('dialog-distribution');
+        });
     },
 
     terminerManche()
@@ -187,15 +208,7 @@ export const jeu =
         etat.phase = 'paris';
         Joueurs.sauvegarder();
 
-        this.afficherResultat(resultat);
-        UI.ouvrir('dialog-resultat');
-    },
-
-    afficherResultat(resultat)
-    {
-        document.getElementById('resultat-somme').textContent = `Total des dés : ${resultat.somme}`;
-        document.getElementById('resultat-joueurs').replaceChildren(...resultat.paris.map(({ joueur }) =>
-            creer('li', '', `${joueur} : ${resultat.gorgees[joueur].bu}`)));
+        ouvrirResultat(resultat);
     },
 
     ////////////////////////////////////////////////////////////////

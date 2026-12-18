@@ -1,3 +1,4 @@
+import { etat } from './modules/etat.js';
 import { Joueurs } from './modules/joueurs.js';
 import { jeu } from './modules/jeu.js';
 import { UI } from './modules/ui.js';
@@ -45,6 +46,16 @@ surEnvoi('form-joueur', () => {
 
 // === Paris (la touche Entrée du clavier valide le formulaire) ===
 surEnvoi('form-pari', () => jeu.validerPari(document.getElementById('chiffre-paris').value));
+
+// === Distribution : Échap ne doit pas faire perdre la manche ===
+const distribution = document.getElementById('dialog-distribution');
+distribution.addEventListener('cancel', (e) => e.preventDefault());
+distribution.addEventListener('close', () => {
+    if(etat.phase === 'distribution')
+    {
+        distribution.showModal();
+    }
+});
 
 // === Résultat ===
 surClic('btn-sante', () => {
