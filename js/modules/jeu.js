@@ -1,0 +1,227 @@
+import { DES_SVG } from './desSvg.js';
+import { etat, getNbDes, getPari, getParieur } from './etat.js';
+import { Joueurs } from './joueurs.js';
+import { CAISSES, MODES, calculerManche, getPlage } from './regles.js';
+import { UI, creer } from './ui.js';
+
+const NB_DES_MAX = 6;
+
+// Orchestration de la manche et affichage de l'écran principal
+export const jeu =
+{
+    ////////////////////////////////////////////////////////////////
+    // Affichage
+    ////////////////////////////////////////////////////////////////
+    afficher()
+    {
+        const nbDes = getNbDes();
+        document.getElementById('rappel').textContent =
+            `${CAISSES[etat.caisse].nom} · ${MODES[etat.mode]} · ${nbDes} dé${nbDes > 1 ? 's' : ''}`;
+
+        if(etat.phase !== 'lancer')
+        {
+            this.afficherDes();
+        }
+        this.afficherJoueurs();
+        this.afficherBoutonPrincipal();
+        document.getElementById('btn-parameter').disabled = etat.phase !== 'paris';
+    },
+
+    afficherDes()
+    {
+        const nbDes = getNbDes();
+        const faces = etat.des.length === nbDes ? etat.des : Array(nbDes).fill(1);
+        document.querySelector('.des').replaceChildren(...faces.map(face => {
+            const de = creer('div', 'de');
+            de.innerHTML = DES_SVG[face];
+            return de;
+        }));
+    },
+
+    afficherJoueurs()
+    {
+        const parieur = getParieur();
+        document.getElementById('joueurs-manche').replaceChildren(...etat.joueurs.map((joueur, index) => {
+            const ligne = creer('li', joueur === parieur ? 'a-son-tour' : '');
+            const nom = creer('span', 'nom', joueur);
+            if(index === 0)
+            {
+                nom.append(creer('span', 'etiquette', 'La main'));
+            }
+            ligne.append(nom, creer('span', '', String(getPari(joueur) ?? '–')));
+            return ligne;
+        }));
+    },
+
+    afficherBoutonPrincipal()
+    {
+        const bouton = document.getElementById('btn-principal');
+        const pret = etat.joueurs.length >= 2 && !getParieur();
+        bouton.disabled = etat.phase !== 'paris';
+        bouton.classList.toggle('pret', pret);
+
+        if(etat.phase === 'lancer')
+        {
+            bouton.textContent = 'Ça roule...';
+        }
+        else if(pret)
+        {
+            bouton.textContent = getNbDes() > 1 ? 'Lancer les dés' : 'Lancer le dé';
+        }
+        else if(etat.joueurs.length < 2)
+        {
+            bouton.textContent = 'Ajouter des joueurs';
+        }
+        else
+        {
+            bouton.textContent = etat.paris.length > 0 ? 'Continuer les paris' : 'Lancer les paris';
+        }
+    },
+
+    ////////////////////////////////////////////////////////////////
+    // Déroulement d'une manche
+    ////////////////////////////////////////////////////////////////
+
+    // Le gros bouton fait toujours l'étape suivante
+    etapeSuivante()
+    {
+        if(etat.phase !== 'paris')
+        {
+            return;
+        }
+        if(etat.joueurs.length < 2)
+        {
+            UI.ouvrir('dialog-joueurs');
+        }
+        else if(getParieur())
+        {
+            this.demanderPari();
+        }
+        else
+        {
+            this.lancerLesDes();
+        }
+    },
+
+    demanderPari()
+    {
+        const { min, max } = getPlage(getNbDes());
+        if(etat.joueurs.length > max - min + 1)
+        {
+            UI.notifier('Trop de monde pour si peu de dés ! Prends une plus grosse caisse');
+            return;
+        }
+
+        document.getElementById('nom-parieur').textContent = getParieur();
+        document.getElementById('plage-pari').textContent = `Un chiffre entre ${min} et ${max}`;
+        document.getElementById('deja-pris').textContent = etat.paris.length > 0
+            ? `Déjà pris : ${etat.paris.map(p => p.pari).sort((a, b) => a - b).join(', ')}`
+            : '';
+        document.getElementById('erreur-pari').textContent = '';
+
+        const champ = document.getElementById('chiffre-paris');
+        champ.value = '';
+        champ.placeholder = `${min} à ${max}`;
+        UI.ouvrir('dialog-pari');
+        champ.focus();
+    },
+
+    // Renvoie le message d'erreur, ou null si le pari est bon
+    verifierPari(pari)
+    {
+        const { min, max } = getPlage(getNbDes());
+        if(!Number.isInteger(pari))
+        {
+            return 'Choisis un chiffre rond, champion !';
+        }
+        if(pari < min || pari > max)
+        {
+            return `Avec ces dés, c'est entre ${min} et ${max}. Pose ton verre !`;
+        }
+        if(etat.paris.some(p => p.pari === pari))
+        {
+            return 'Déjà parié ! Trouve autre chose.';
+        }
+        return null;
+    },
+
+    validerPari(saisie)
+    {
+        const pari = saisie.trim() === '' ? NaN : Number(saisie);
+        const erreur = this.verifierPari(pari);
+        if(erreur)
+        {
+            document.getElementById('erreur-pari').textContent = erreur;
+            document.getElementById('chiffre-paris').select();
+            return;
+        }
+
+        etat.paris.push({ joueur: getParieur(), pari });
+        this.afficher();
+
+        if(getParieur())
+        {
+            this.demanderPari();
+        }
+        else
+        {
+            UI.fermer('dialog-pari');
+        }
+    },
+
+    lancerLesDes()
+    {
+        etat.des = Array.from({ length: getNbDes() }, () => Math.floor(Math.random() * 6) + 1);
+        etat.resultat = calculerManche(etat);
+        this.terminerManche();
+    },
+
+    terminerManche()
+    {
+        const { resultat } = etat;
+
+        // Le perdant reprend la main, les autres suivent dans l'ordre
+        const index = etat.joueurs.indexOf(resultat.prochainALaMain);
+        etat.joueurs = [...etat.joueurs.slice(index), ...etat.joueurs.slice(0, index)];
+        etat.paris = [];
+        etat.phase = 'paris';
+        Joueurs.sauvegarder();
+
+        this.afficherResultat(resultat);
+        UI.ouvrir('dialog-resultat');
+    },
+
+    afficherResultat(resultat)
+    {
+        document.getElementById('resultat-somme').textContent = `Total des dés : ${resultat.somme}`;
+        document.getElementById('resultat-joueurs').replaceChildren(...resultat.paris.map(({ joueur }) =>
+            creer('li', '', `${joueur} : ${resultat.gorgees[joueur].bu}`)));
+    },
+
+    ////////////////////////////////////////////////////////////////
+    // Réglages
+    ////////////////////////////////////////////////////////////////
+
+    // Les paris déjà posés ne valent plus rien quand les règles changent
+    annulerParis()
+    {
+        if(etat.paris.length > 0)
+        {
+            etat.paris = [];
+            UI.notifier('Réglages changés : on reprend les paris à zéro');
+        }
+    },
+
+    changerNbDes(nbDes)
+    {
+        if(!Number.isInteger(nbDes) || nbDes < 1 || nbDes > NB_DES_MAX)
+        {
+            UI.notifier(`Choisis entre 1 et ${NB_DES_MAX} dés`);
+            return false;
+        }
+        etat.nbDesManuel = nbDes === CAISSES[etat.caisse].nbDes ? null : nbDes;
+        this.annulerParis();
+        this.afficher();
+        return true;
+    }
+};

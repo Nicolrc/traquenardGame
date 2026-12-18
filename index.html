@@ -3,114 +3,112 @@
     <head>
         <title>Traquenard - Jeu de dés</title>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
         <link rel="stylesheet" href="css/style.css">
-        <script defer src="js/script.js"></script>
+        <script type="module" src="js/script.js"></script>
     </head>
     <body>
         <header>
             <nav class="menu">
-                <!-- <p>Jeu du dès</p> -->
-                <a href="#" class="logo">
-                    <img src="img/logo.svg" alt="">
-                </a>
-                <div class="menu-parameter">
-                    <!-- <input type="button" id="btn-parameter" value="Parametre"> -->
-                    <button id="btn-parameter" class="icon-button">
-                        <img src="img/parametre.svg" alt="Paramètres">
-                    </button>
-                    <div class="parameter">
-                    <h3>Paramètres</h3>
-                    <label for="nb-des">Nombre de dés</label>
-                    <input type="number" id="nb-des" inputmode="numeric" min="1" max="6"/>
-                    <input type="submit" id="valider-des" class="validation" value="Valider"/>
-
-                    <hr class="separator">
-
-                    <label>Gestion des joueurs</label>
-                    <input type="button" id="ajouter-joueur" class="btn-dans-parametre" value="Ajouter un joueur"/>
-                    <input type="button" id="stat" class="btn-dans-parametre" value="Stats des joueurs"/>
-                    </div>
-                </div>
+                <img class="logo" src="img/logo.svg" alt="Traquenard">
+                <button type="button" id="btn-parameter" class="btn-icone" aria-label="Paramètres">
+                    <img src="img/parametre.svg" alt="">
+                </button>
             </nav>
+        </header>
 
-            <!-- Modale ajout joueur -->
-            <div id="modale" class="modale">
-                <!--Vue1 : ajouter joueur-->
-                <div id="vue-ajouter-joueur" class="vue">
-                    <h3>Ajouter une grosse caisse</h3>
-                    <div class="conteneur-ajout">
-                        <input type="text" name="nom-joueur" id="nom-joueur" class="input">
-                        <input type="button" name="ajouter-nom-joueur" id="ajouter-nom-joueur" class="validation" value="Ajouter">
-                        <input type="button" name="joueur-enregistre" id="joueur-enregistre" class="btn-dans-parametre" value="Pseudo déjà ajouté">
+        <main class="container">
+            <p id="aide-fichier" hidden>Le jeu ne peut pas démarrer en double-cliquant sur le fichier. Ouvre-le depuis son adresse en ligne, ou avec un serveur local (Live Server dans VS Code).</p>
+            <p id="rappel"></p>
+            <div class="des">
+                <!-- Dés générés en JS -->
+            </div>
+            <ul id="joueurs-manche">
+                <!-- Joueurs et paris générés en JS -->
+            </ul>
+            <div class="actions">
+                <button type="button" id="btn-principal" class="validation">Lancer les paris</button>
+            </div>
+        </main>
+
+        <!-- Menu paramètres -->
+        <dialog id="menu-parametres" class="parameter" aria-labelledby="titre-parametres">
+            <div class="vue">
+                <h2 id="titre-parametres">Paramètres</h2>
+
+                <form id="form-des" class="bloc" novalidate>
+                    <label for="nb-des">Nombre de dés</label>
+                    <div class="ligne-champ">
+                        <input type="number" id="nb-des" class="input" inputmode="numeric" min="1" max="6" placeholder="1 à 6">
+                        <button type="submit" class="validation">OK</button>
                     </div>
-                    <div class="liste-joueur">
-                        <h3>Liste des grosses caisses en jeu :</h3>
-                        <ul>
-                        </ul>
-                    </div>
-                    <!-- <input type="submit" name="valider-joueurs" class="validation" id="validation-joueur" value="Valider"> -->
-                    <input type="button" name="fermer-modale-joueur" class="btn-rouge" id="fermer-modale-joueur" value="Fermer">
+                </form>
+
+                <hr class="separator">
+
+                <button type="button" id="ajouter-joueur" class="btn-dans-parametre">Gérer les joueurs</button>
+                <button type="button" class="btn-rouge" data-fermer>Fermer</button>
+            </div>
+        </dialog>
+
+        <!-- Joueurs -->
+        <dialog id="dialog-joueurs" class="tiroir" aria-labelledby="titre-joueurs">
+            <div class="vue">
+                <h2 id="titre-joueurs">Ajouter une grosse caisse</h2>
+                <form id="form-joueur" class="ligne-champ" novalidate>
+                    <input type="text" id="nom-joueur" class="input" aria-label="Pseudo" placeholder="Pseudo" maxlength="20" autocomplete="off" enterkeyhint="done">
+                    <button type="submit" class="validation">Ajouter</button>
+                </form>
+
+                <h3>Les grosses caisses en jeu :</h3>
+                <p id="aucun-actif" class="discret">Personne pour l'instant. Il faut être au moins deux !</p>
+                <ul id="liste-actifs" class="liste-joueur"></ul>
+
+                <div id="bloc-anciens">
+                    <h3>Pseudos déjà ajoutés :</h3>
+                    <ul id="liste-anciens" class="liste-joueur"></ul>
                 </div>
 
-                <!-- Vue2 reprendre joueur existant -->
-                <div id="vue-ancien-joueur" class="vue">
-                    <h3>Liste des grosses caisses déjà ajoutées :</h3>
-                    <div class="liste-ancien-joueur">
-                        <ul></ul>
-                    </div>
-                    <input type="button" name="retour-nouveau-joueur"  class="btn-rouge" id="retour-nouveau-joueur" value="Retour"></input>
-                </div>
-
-                <!-- Vue3 paris   -->
-                <div id="vue-modale-paris" class="vue">
-                    <h3>C'est l'heure du pari !</h3>
-                    <div id="nom-parieur"></div>
-                    <div class="conteneur-ajout">
-                        <input type="number" name="chiffre-paris" id="chiffre-paris" inputmode="numeric" placeholder="Ton pari" class="input">
-                        <input type="button" name="valider-paris" id="valider-paris" class="validation" value="Valider">
-                        <input type="button" name="fermer-modale-joueur" id="fermer-paris" class="btn-rouge" value="Fermer">
-                    </div>
-                </div>
-
-                <!-- Vue4 perdant   -->
-                <div id="vue-modale-perdant" class="vue">
-                    <h3 class="status-message"></h3>
-                    
-                    <div id="nom-perdant"></div>
-                    <div id="nombre-gorge"></div>
-
-                    <div class="details-score">
-                        <p><strong id="scoreDes"></strong></p>
-                        <p><strong id="parisDuJoueur"></strong></p>
-                    </div>
-
-                    <div class="conteneur-perdant">
-                        <input type="button" id="continuer-paris" class="validation" value="Santé ! 🍻">
-                    </div>
+                <div class="pied">
+                    <button type="button" class="btn-rouge" data-fermer>Fermer</button>
                 </div>
             </div>
+        </dialog>
 
-            <div class="overlay"></div>
-        </header>
-        <main class="container">
-            <section id="zone-des">
-                <h2>Lancer de dés</h2>
-                <div id="resultat-total"></div>
-                <div class="zone-jeu">
-                    <aside class="joueurs">
-                        <!-- Liste dynamique des joueurs-->
-                    </aside>
-                    <div class="des">
-                        <!-- Dés générés en JS -->
-                    </div>
+        <!-- Pari, un joueur à la fois -->
+        <dialog id="dialog-pari" class="tiroir" aria-labelledby="titre-pari">
+            <form id="form-pari" class="vue" novalidate>
+                <h2 id="titre-pari">C'est l'heure du pari !</h2>
+                <p id="nom-parieur" class="gros-nom"></p>
+                <label for="chiffre-paris" id="plage-pari"></label>
+                <input type="number" id="chiffre-paris" class="input" inputmode="numeric" enterkeyhint="done" autocomplete="off" autofocus>
+                <p id="erreur-pari" class="erreur" role="alert"></p>
+                <p id="deja-pris" class="discret"></p>
+                <button type="submit" class="validation">Valider</button>
+                <button type="button" class="btn-rouge" data-fermer>Fermer</button>
+            </form>
+        </dialog>
+
+        <!-- Résultat de la manche -->
+        <dialog id="dialog-resultat" class="tiroir" aria-labelledby="titre-resultat">
+            <div class="vue">
+                <h2 id="titre-resultat">Résultat</h2>
+                <p id="resultat-somme"></p>
+                <ul id="resultat-joueurs"></ul>
+                <div class="pied">
+                    <button type="button" id="btn-sante" class="validation">Santé ! 🍻</button>
                 </div>
-                <div class="actions">
-                    <input type="button" name="btn-lancer-Des" id="btn-lancer-Des" class="validation btnParis" value="Lancer le(s) dé(s)">
-                    <input type="button" name="btn-lancer-partie" id="btn-lancer-partie" class="btn-dans-parametre" value="Lancer les paris">
-                </div>
-            </section>
-        </main>
-        <div id="notification" class="hidden">Joueur ajouté avec succès !</div>
+            </div>
+        </dialog>
+
+        <div id="notification" popover="manual" role="status"></div>
+
+        <script>
+            // Les navigateurs bloquent les modules JS quand la page est ouverte par double-clic
+            if (location.protocol === 'file:') {
+                document.getElementById('aide-fichier').hidden = false;
+                document.getElementById('btn-principal').hidden = true;
+            }
+        </script>
     </body>
 </html>
