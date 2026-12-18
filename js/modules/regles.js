@@ -95,6 +95,8 @@ export function calculerManche({ paris, des, mode, caisse })
     });
 
     const donneExacte = mode === 'donne' && exactTrouve;
+    // Si tous les autres sont perdants, il n'y a personne à servir : pas de distribution
+    const quelquUnAServir = perdants.length + exacts.length < paris.length;
 
     return finaliser({
         mode,
@@ -109,7 +111,7 @@ export function calculerManche({ paris, des, mode, caisse })
         ecarts,
         multiplicateur,
         gorgees,
-        aDistribuer: donneExacte && !bonusDes.actif
+        aDistribuer: donneExacte && !bonusDes.actif && quelquUnAServir
             ? { joueur: exacts[0], quantite: reglages.aDistribuer, interdits: [...perdants] }
             : null,
         distribution: null,

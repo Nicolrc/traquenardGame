@@ -41,3 +41,8 @@ test('La Donne : distribution', () => {
     assert.equal(phraseJoueur(r, 'B'), "Tu as dit 8. C'est un cadeau de A.");
     assert.equal(phraseJoueur(r, 'A'), "Tu as dit 7, pile le résultat, et tu en as gardé pour toi.");
 });
+
+test('La Donne : somme exacte sans personne à servir', () => {
+    assert.equal(phraseDes(jouer('donne', 'petite', { A: 7, B: 4 }, [3, 4])),
+        "A a trouvé la somme exacte, mais n'a personne à qui distribuer.");
+});

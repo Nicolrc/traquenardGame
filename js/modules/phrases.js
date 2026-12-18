@@ -40,7 +40,11 @@ export function phraseDes(manche)
     {
         return '';
     }
-    const donnees = Object.values(manche.distribution?.repartition ?? {}).reduce((total, n) => total + n, 0);
+    if(!manche.distribution)
+    {
+        return `${exact} a trouvé la somme exacte, mais n'a personne à qui distribuer.`;
+    }
+    const donnees = Object.values(manche.distribution.repartition).reduce((total, n) => total + n, 0);
     return `${exact} a trouvé la somme exacte et distribue ${gorgeesTexte(donnees)}.`;
 }
 

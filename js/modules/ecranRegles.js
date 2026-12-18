@@ -126,6 +126,7 @@ function creerDonne()
         creer('p', '', 'Le perdant boit son écart, sans multiplicateur. Mais :'),
         creerListe([
             `Si tu trouves la somme exacte, tu distribues des gorgées à qui tu veux, sauf au perdant (${quantites}).`,
+            'Si tous les autres sont perdants (toujours le cas à deux joueurs), il n\'y a pas de distribution.',
             'Bonus des dés (double ou brelan selon la caisse) : tout le monde boit la valeur du dé répété. Un double de 4, c\'est 4 gorgées chacun.',
             'Double et somme exacte en même temps : le double l\'emporte. Personne ne distribue, et le perdant boit son écart en plus.'
         ]),

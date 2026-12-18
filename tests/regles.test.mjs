@@ -101,3 +101,12 @@ test('Ref « Assis » : à partir de 10 gorgées', () => {
     assert.ok(jouer('donne', 'moyenne', { A: 17, B: 8 }, [1, 2, 4]).refs.includes('assis'));
     assert.ok(!jouer('donne', 'moyenne', { A: 16, B: 8 }, [1, 2, 4]).refs.includes('assis'));
 });
+
+test('La Donne : pas de distribution si tous les autres sont perdants', () => {
+    const aDeux = jouer('donne', 'petite', { A: 7, B: 4 }, [3, 4]);
+    assert.equal(aDeux.aDistribuer, null);
+    assert.equal(aDeux.distributionVolee, null);
+    assert.deepEqual(totaux(aDeux), { A: 0, B: 3 });
+    // Deux perdants à égalité : même chose à trois
+    assert.equal(jouer('donne', 'petite', { A: 7, B: 5, C: 9 }, [3, 4]).aDistribuer, null);
+});
