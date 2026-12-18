@@ -66,6 +66,8 @@
                 <hr class="separator">
 
                 <button type="button" id="ajouter-joueur" class="btn-dans-parametre">Gérer les joueurs</button>
+                <button type="button" id="stat" class="btn-dans-parametre">Stats des joueurs</button>
+                <button type="button" id="nouvelle-partie" class="btn-dans-parametre">Nouvelle partie</button>
                 <button type="button" class="btn-rouge" data-fermer>Fermer</button>
             </div>
         </dialog>
@@ -132,6 +134,36 @@
                 <div class="pied">
                     <p id="resultat-suite" class="discret"></p>
                     <button type="button" id="btn-sante" class="validation">Santé ! 🍻</button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Statistiques -->
+        <dialog id="dialog-stats" class="tiroir plein-ecran" aria-labelledby="titre-stats">
+            <div class="vue">
+                <h2 id="titre-stats">Stats des joueurs</h2>
+                <div id="stats-filtres" role="group" aria-label="Filtres">
+                    <div class="choix">
+                        <label><input type="radio" name="filtre-periode" value="partie" checked><span>Cette partie</span></label>
+                        <label><input type="radio" name="filtre-periode" value=""><span>Depuis toujours</span></label>
+                    </div>
+                    <div class="choix">
+                        <label><input type="radio" name="filtre-mode" value="" checked><span>Tous</span></label>
+                        <label><input type="radio" name="filtre-mode" value="classique"><span>Classique</span></label>
+                        <label><input type="radio" name="filtre-mode" value="donne"><span>La Donne</span></label>
+                    </div>
+                    <div class="choix">
+                        <label><input type="radio" name="filtre-caisse" value="" checked><span>Toutes</span></label>
+                        <label><input type="radio" name="filtre-caisse" value="petite"><span>Petite</span></label>
+                        <label><input type="radio" name="filtre-caisse" value="moyenne"><span>Moyenne</span></label>
+                        <label><input type="radio" name="filtre-caisse" value="grosse"><span>Grosse</span></label>
+                    </div>
+                </div>
+                <div id="stats-contenu">
+                    <!-- Classement ou fiche générés en JS -->
+                </div>
+                <div class="pied">
+                    <button type="button" class="btn-rouge" data-fermer>Fermer</button>
                 </div>
             </div>
         </dialog>

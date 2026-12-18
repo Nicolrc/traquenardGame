@@ -1,4 +1,5 @@
 // Les refs du groupe. Pour en ajouter une : une ligne de plus dans le tableau.
+//  - nom       : version courte pour la fiche de stats
 //  - priorite  : 1 = la plus importante (elle devient le titre du résultat)
 //  - message   : un texte, ou une fonction qui reçoit la manche
 //  - condition : la manche déclenche-t-elle la ref ?
@@ -14,6 +15,7 @@ export const MESSAGE_PAR_DEFAUT = "Jusqu'ici tout va bien !";
 export const REFS = [
     {
         id: 'traquenard',
+        nom: 'Traquenard',
         priorite: 1,
         // En petite caisse, le multiplicateur est limité à ×2
         message: (m) => `Aïe aïe aïe, traquenard ! ×${m.multiplicateur}`,
@@ -22,6 +24,7 @@ export const REFS = [
     },
     {
         id: 'bourses',
+        nom: 'Coup dans les bourses',
         priorite: 1,
         message: 'Le coup dans les bourses !',
         condition: (m) => m.mode === 'donne' && m.bonusDes.actif && m.exacts.length > 0,
@@ -29,6 +32,7 @@ export const REFS = [
     },
     {
         id: 'barrez-vous',
+        nom: 'Barrez-vous',
         priorite: 2,
         message: 'Barrez-vous !',
         condition: (m) => m.mode === 'donne' && m.bonusDes.actif && m.exacts.length === 0,
@@ -36,6 +40,7 @@ export const REFS = [
     },
     {
         id: 'double-impact',
+        nom: 'Double impact',
         priorite: 2,
         message: 'Double impact ! ×2',
         condition: (m) => m.mode === 'classique' && m.bonusDes.actif && m.exacts.length === 0,
@@ -43,6 +48,7 @@ export const REFS = [
     },
     {
         id: 'lumieres',
+        nom: 'Lumières du chemin de fer',
         priorite: 3,
         message: 'Les lumières du chemin de fer !',
         condition: (m) => m.exacts.length > 0 && !m.bonusDes.actif,
@@ -50,6 +56,7 @@ export const REFS = [
     },
     {
         id: 'vodka-chantilly',
+        nom: 'Vodka chantilly',
         priorite: 4,
         message: 'Vodka chantilly !',
         condition: (m) => m.perdants.length > 1,
@@ -57,6 +64,7 @@ export const REFS = [
     },
     {
         id: 'assis',
+        nom: 'Assis, je tiens debout',
         priorite: 5,
         message: 'Assis, je tiens debout !',
         condition: (m) => plafonnes(m).length > 0,
@@ -64,6 +72,7 @@ export const REFS = [
     },
     {
         id: 'portail',
+        nom: 'Portail pour la lune',
         priorite: 6,
         message: 'Un bon portail pour la lune !',
         condition: (m) => pireEcart(m) >= (m.nbDes <= 2 ? 5 : 7),
@@ -71,6 +80,7 @@ export const REFS = [
     },
     {
         id: 'toboggan',
+        nom: 'Toboggan',
         priorite: 7,
         message: 'La chute du toboggan !',
         condition: (m) => pireEcart(m) === 1,
@@ -78,6 +88,7 @@ export const REFS = [
     },
     {
         id: 'russie',
+        nom: 'Bons baisers de Russie',
         priorite: 8,
         message: 'Bons baisers de Russie !',
         condition: (m) => septGorgees(m).length > 0,

@@ -1,3 +1,4 @@
+import { EcranStats } from './modules/ecranStats.js';
 import { etat } from './modules/etat.js';
 import { Joueurs } from './modules/joueurs.js';
 import { jeu } from './modules/jeu.js';
@@ -11,6 +12,7 @@ const surEnvoi = (id, action) => document.getElementById(id).addEventListener('s
 });
 
 UI.init();
+EcranStats.init();
 Joueurs.init();
 jeu.chargerReglages();
 Joueurs.afficher();
@@ -24,6 +26,16 @@ surClic('btn-parameter', () => UI.ouvrir('menu-parametres'));
 surClic('ajouter-joueur', () => {
     UI.fermer('menu-parametres');
     UI.ouvrir('dialog-joueurs');
+});
+
+surClic('stat', () => {
+    UI.fermer('menu-parametres');
+    EcranStats.ouvrir();
+});
+
+surClic('nouvelle-partie', () => {
+    UI.fermer('menu-parametres');
+    jeu.nouvellePartie();
 });
 
 document.querySelectorAll('[name="caisse"]').forEach(choix =>

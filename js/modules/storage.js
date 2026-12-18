@@ -1,10 +1,14 @@
+import { creerId } from './historique.js';
+
 export const Storage =
 {
     KEYS:
     {
         PLAYERS: 'joueurs',
         ACTIVE_PLAYERS: 'joueursActifs',
-        PARAMETRES: 'parametres'
+        PARAMETRES: 'parametres',
+        HISTORIQUE: 'historique',
+        PARTIE: 'partie'
     },
 
     // Une donnée absente ou abîmée ne doit pas bloquer le jeu
@@ -55,6 +59,36 @@ export const Storage =
     saveParametres(parametres)
     {
         return this.ecrire(this.KEYS.PARAMETRES, parametres);
+    },
+
+    // Toutes les manches terminées, de la plus ancienne à la plus récente
+    getHistorique()
+    {
+        const historique = this.lire(this.KEYS.HISTORIQUE, []);
+        return Array.isArray(historique) ? historique : [];
+    },
+
+    saveHistorique(historique)
+    {
+        return this.ecrire(this.KEYS.HISTORIQUE, historique);
+    },
+
+    ajouterManche(manche)
+    {
+        return this.saveHistorique([...this.getHistorique(), manche]);
+    },
+
+    // La partie en cours : elle est créée s'il n'y en a pas
+    getPartieId()
+    {
+        return this.lire(this.KEYS.PARTIE, null) ?? this.nouvellePartie();
+    },
+
+    nouvellePartie()
+    {
+        const id = creerId();
+        this.ecrire(this.KEYS.PARTIE, id);
+        return id;
     },
 
     // Sauvegarde tous les joueurs

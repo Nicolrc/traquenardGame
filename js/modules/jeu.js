@@ -1,6 +1,7 @@
 import { animerDes } from './animationDes.js';
 import { DES_SVG } from './desSvg.js';
 import { etat, getNbDes, getPari, getParieur } from './etat.js';
+import { creerManche } from './historique.js';
 import { Joueurs } from './joueurs.js';
 import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus, trouverBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
@@ -223,6 +224,7 @@ export const jeu =
     terminerManche()
     {
         const { resultat } = etat;
+        const enregistree = Storage.ajouterManche(creerManche(resultat, Storage.getPartieId()));
 
         // Le perdant reprend la main, les autres suivent dans l'ordre
         const index = etat.joueurs.indexOf(resultat.prochainALaMain);
@@ -232,6 +234,21 @@ export const jeu =
         Joueurs.sauvegarder();
 
         ouvrirResultat(resultat);
+        if(!enregistree)
+        {
+            UI.notifier("Ton téléphone refuse d'enregistrer les stats de cette manche");
+        }
+    },
+
+    // Repart à zéro pour les stats de « Cette partie », avec les mêmes joueurs
+    nouvellePartie()
+    {
+        Storage.nouvellePartie();
+        etat.paris = [];
+        etat.des = [];
+        etat.resultat = null;
+        this.afficher();
+        UI.notifier('Nouvelle partie, nouveaux traquenards !');
     },
 
     ////////////////////////////////////////////////////////////////

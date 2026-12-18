@@ -257,8 +257,8 @@ input:focus-visible
 /* Les dés du double ou du brelan */
 .de.gagnant
 {
-    outline: 5px solid var(--rouge);
-    outline-offset: 3px;
+    outline: 4px solid var(--rouge);
+    outline-offset: 1px;
 }
 
 .roule
@@ -402,6 +402,26 @@ dialog::backdrop
     margin: auto 0 var(--clavier);
     border-width: 3px 0 0;
     border-radius: 20px 20px 0 0;
+}
+
+.plein-ecran
+{
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+}
+
+.plein-ecran .vue
+{
+    min-height: 100%;
+    padding-top: calc(20px + env(safe-area-inset-top));
+}
+
+.plein-ecran .pied
+{
+    margin-top: auto;
 }
 
 .tiroir[open]
@@ -591,6 +611,150 @@ dialog::backdrop
 }
 
 /*===========================================================================*/
+/* Statistiques */
+/*===========================================================================*/
+#stats-filtres,
+#stats-contenu
+{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#stats-contenu
+{
+    gap: 12px;
+}
+
+#stats-filtres span
+{
+    min-height: 44px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.titres
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.titres li
+{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px;
+    background-color: var(--fond);
+    border: 2px solid var(--encre);
+    border-radius: 10px;
+}
+
+/* La plus grosse caisse prend toute la largeur */
+.titres li:first-child
+{
+    grid-column: 1 / -1;
+}
+
+.titre-nom
+{
+    font-size: 14px;
+}
+
+.titre-joueur
+{
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.classement
+{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.classement button
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 18px;
+    text-align: left;
+    color: var(--encre);
+    background: none;
+    border: 2px solid var(--bleu);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.classement .detail
+{
+    display: block;
+}
+
+.rang
+{
+    flex: none;
+    width: 36px;
+    padding: 6px 0;
+    text-align: center;
+    border: 2px solid transparent;
+    border-radius: 8px;
+}
+
+.podium button
+{
+    border: 3px solid var(--encre);
+}
+
+.podium .rang
+{
+    border-color: var(--encre);
+}
+
+.podium-1 .rang { background-color: var(--jaune); }
+.podium-2 .rang { background-color: #d9d9d9; }
+.podium-3 .rang { background-color: #e0a067; }
+
+.bloc-stats dl
+{
+    margin: 8px 0 0;
+}
+
+.bloc-stats dl div
+{
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(64, 1, 1, .2);
+}
+
+.bloc-stats dd
+{
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.question
+{
+    padding: 10px 0;
+    font-size: 20px;
+    text-align: center;
+}
+
+/*===========================================================================*/
 /* Menu paramètres : tiroir latéral */
 /*===========================================================================*/
 .parameter
@@ -739,6 +903,11 @@ dialog::backdrop
         margin: auto;
         border-width: 3px;
         border-radius: 20px;
+    }
+
+    .plein-ecran
+    {
+        height: 90dvh;
     }
 }
 

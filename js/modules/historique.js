@@ -1,0 +1,190 @@
+// Historique des manches et calcul des stats : module pur, aucun accès au DOM ni au localStorage.
+// On garde chaque manche entière : les stats sont toujours recalculées à partir de là.
+import { getRef } from './refs.js';
+
+const JOUEUR_EFFACE = 'Joueur effacé';
+
+// Unique même entre plusieurs téléphones, pour pouvoir fusionner des historiques plus tard
+export function creerId()
+{
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+// resultat : voir regles.js
+export function creerManche(resultat, partieId)
+{
+    const { mode, caisse, nbDes, des, somme, paris, multiplicateur, bonusDes, exacts, perdants,
+        ecarts, distribution, distributionVolee, gorgees, refs } = resultat;
+    return {
+        id: creerId(),
+        date: new Date().toISOString(),
+        partieId,
+        mode, caisse, nbDes, des, somme, paris, multiplicateur, bonusDes, exacts, perdants,
+        ecarts, distribution, distributionVolee, gorgees, refs
+    };
+}
+
+// Un filtre absent laisse tout passer
+export function filtrer(historique, { mode, caisse, partieId } = {})
+{
+    return historique.filter(manche =>
+        (!mode || manche.mode === mode)
+        && (!caisse || manche.caisse === caisse)
+        && (!partieId || manche.partieId === partieId));
+}
+
+function creerStats(joueur)
+{
+    return {
+        joueur,
+        manches: 0,
+        perdues: 0,
+        gorgees: 0,
+        record: 0,
+        exacts: 0,
+        plusGrosEcart: 0,
+        plafonds: 0,
+        refs: new Map(),
+        classique: { manches: 0, x2Subis: 0, x3Subis: 0, x2Provoques: 0, x3Provoques: 0, sansMultiplicateur: 0, avecMultiplicateur: 0 },
+        donne: { manches: 0, ecart: 0, bonus: 0, donnees: 0, recues: 0, donneurs: new Map(), volees: 0 }
+    };
+}
+
+const ajouter = (compteurs, cle, nombre) => compteurs.set(cle, (compteurs.get(cle) ?? 0) + nombre);
+
+function compterClassique(stats, manche, joueur)
+{
+    const { ecart, bu } = manche.gorgees[joueur];
+    const perdu = manche.perdants.includes(joueur);
+    const exact = manche.exacts.includes(joueur);
+
+    stats.manches++;
+    [2, 3].filter(x => x === manche.multiplicateur).forEach(x => {
+        stats[`x${x}Subis`] += perdu ? 1 : 0;
+        stats[`x${x}Provoques`] += exact ? 1 : 0;
+    });
+    // Ce que le joueur aurait bu sans multiplicateur, et ce qui a été ajouté
+    const base = Math.min(ecart, bu);
+    stats.sansMultiplicateur += base;
+    stats.avecMultiplicateur += bu - base;
+}
+
+function compterDonne(stats, manche, joueur)
+{
+    const { ecart, bonus, distribuees, bu } = manche.gorgees[joueur];
+
+    stats.manches++;
+    // Si le plafond a coupé, on compte d'abord l'écart puis le bonus
+    const ecartBu = Math.min(ecart, bu);
+    stats.ecart += ecartBu;
+    stats.bonus += Math.min(bonus, bu - ecartBu);
+
+    if(manche.distribution)
+    {
+        const { donneur, repartition } = manche.distribution;
+        if(donneur === joueur)
+        {
+            stats.donnees += Object.values(repartition).reduce((total, n) => total + n, 0);
+        }
+        if(distribuees > 0)
+        {
+            stats.recues += distribuees;
+            ajouter(stats.donneurs, donneur, distribuees);
+        }
+    }
+    stats.volees += manche.distributionVolee === joueur ? 1 : 0;
+}
+
+// Renvoie les stats de chaque joueur, du plus gros buveur au plus petit
+export function calculerStats(manches)
+{
+    const parJoueur = new Map();
+
+    manches.forEach(manche => {
+        Object.keys(manche.gorgees).forEach(joueur => {
+            if(!parJoueur.has(joueur))
+            {
+                parJoueur.set(joueur, creerStats(joueur));
+            }
+            const stats = parJoueur.get(joueur);
+            const { brut, bu } = manche.gorgees[joueur];
+
+            stats.manches++;
+            stats.perdues += manche.perdants.includes(joueur) ? 1 : 0;
+            stats.exacts += manche.exacts.includes(joueur) ? 1 : 0;
+            stats.gorgees += bu;
+            stats.record = Math.max(stats.record, bu);
+            stats.plusGrosEcart = Math.max(stats.plusGrosEcart, manche.ecarts[joueur]);
+            stats.plafonds += brut > bu ? 1 : 0;
+            // Une ref supprimée du tableau est simplement ignorée
+            manche.refs
+                .filter(id => getRef(id)?.concernes(manche).includes(joueur))
+                .forEach(id => ajouter(stats.refs, id, 1));
+
+            if(manche.mode === 'classique')
+            {
+                compterClassique(stats.classique, manche, joueur);
+            }
+            else
+            {
+                compterDonne(stats.donne, manche, joueur);
+            }
+        });
+    });
+
+    return [...parJoueur.values()].sort((a, b) => b.gorgees - a.gorgees || a.joueur.localeCompare(b.joueur));
+}
+
+const TITRES = [
+    { nom: 'La plus grosse caisse', unite: 'gorgées', valeur: (s) => s.gorgees },
+    { nom: 'Le devin', unite: 'sommes exactes', valeur: (s) => s.exacts },
+    { nom: 'Le traquenardé', unite: '×3 subis', valeur: (s) => s.classique.x3Subis },
+    { nom: 'Le chat noir', unite: 'manches perdues', valeur: (s) => s.perdues },
+    { nom: 'Le distributeur', unite: 'gorgées données', valeur: (s) => s.donne.donnees }
+];
+
+// Un titre sans gagnant (valeur à 0) n'est pas attribué. En cas d'égalité, il est partagé.
+export function trouverTitres(stats)
+{
+    return TITRES
+        .map(({ nom, unite, valeur }) => {
+            const meilleur = Math.max(0, ...stats.map(valeur));
+            return { nom, unite, valeur: meilleur, joueurs: stats.filter(s => valeur(s) === meilleur).map(s => s.joueur) };
+        })
+        .filter(titre => titre.valeur > 0);
+}
+
+// Retire un joueur de l'historique sans changer les stats des autres
+export function oublierJoueur(historique, joueur)
+{
+    const sansLui = (liste) => liste.filter(nom => nom !== joueur);
+    const sansCle = (objet) => Object.fromEntries(Object.entries(objet).filter(([nom]) => nom !== joueur));
+
+    return historique
+        .map(manche => {
+            if(!Object.hasOwn(manche.gorgees, joueur))
+            {
+                return manche;
+            }
+            let { distribution } = manche;
+            if(distribution)
+            {
+                distribution = {
+                    donneur: distribution.donneur === joueur ? JOUEUR_EFFACE : distribution.donneur,
+                    repartition: Object.fromEntries(Object.entries(distribution.repartition)
+                        .map(([nom, n]) => [nom === joueur ? JOUEUR_EFFACE : nom, n]))
+                };
+            }
+            return {
+                ...manche,
+                paris: manche.paris.filter(p => p.joueur !== joueur),
+                exacts: sansLui(manche.exacts),
+                perdants: sansLui(manche.perdants),
+                ecarts: sansCle(manche.ecarts),
+                gorgees: sansCle(manche.gorgees),
+                distribution,
+                distributionVolee: manche.distributionVolee === joueur ? null : manche.distributionVolee
+            };
+        })
+        .filter(manche => manche.paris.length > 0);
+}
