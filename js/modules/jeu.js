@@ -1,7 +1,8 @@
+import { animerDes } from './animationDes.js';
 import { DES_SVG } from './desSvg.js';
 import { etat, getNbDes, getPari, getParieur } from './etat.js';
 import { Joueurs } from './joueurs.js';
-import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus } from './regles.js';
+import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus, trouverBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
 import { Storage } from './storage.js';
 import { UI, creer } from './ui.js';
@@ -33,9 +34,11 @@ export const jeu =
     afficherDes()
     {
         const nbDes = getNbDes();
-        const faces = etat.des.length === nbDes ? etat.des : Array(nbDes).fill(1);
+        const lances = etat.des.length === nbDes;
+        const faces = lances ? etat.des : Array(nbDes).fill(1);
+        const valeurBonus = lances ? trouverBonus(faces).valeur : 0;
         document.querySelector('.des').replaceChildren(...faces.map(face => {
-            const de = creer('div', 'de');
+            const de = creer('div', face === valeurBonus ? 'de gagnant' : 'de');
             de.innerHTML = DES_SVG[face];
             return de;
         }));
@@ -185,10 +188,15 @@ export const jeu =
         }
     },
 
-    lancerLesDes()
+    async lancerLesDes()
     {
         etat.des = Array.from({ length: getNbDes() }, () => Math.floor(Math.random() * 6) + 1);
         etat.resultat = calculerManche(etat);
+
+        // Le menu et le bouton sont bloqués tant que les dés roulent
+        etat.phase = 'lancer';
+        this.afficher();
+        await animerDes(document.querySelector('.des'), etat.des, etat.resultat.bonusDes.valeur);
 
         if(etat.resultat.aDistribuer)
         {
