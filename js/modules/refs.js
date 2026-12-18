@@ -7,8 +7,8 @@
 //  - surNom    : true = étiquette à côté du nom du joueur, jamais en titre
 const joueursDe = (m) => Object.keys(m.gorgees);
 const pireEcart = (m) => Math.max(0, ...m.perdants.map(j => m.ecarts[j]));
-const plafonnes = (m) => joueursDe(m).filter(j => m.gorgees[j].brut > m.gorgees[j].bu);
-const septGorgees = (m) => joueursDe(m).filter(j => m.gorgees[j].bu === 7);
+const grosBuveurs = (m) => joueursDe(m).filter(j => m.gorgees[j].total >= 10);
+const septGorgees = (m) => joueursDe(m).filter(j => m.gorgees[j].total === 7);
 
 export const MESSAGE_PAR_DEFAUT = "Jusqu'ici tout va bien !";
 
@@ -67,8 +67,8 @@ export const REFS = [
         nom: 'Assis, je tiens debout',
         priorite: 5,
         message: 'Assis, je tiens debout !',
-        condition: (m) => plafonnes(m).length > 0,
-        concernes: plafonnes
+        condition: (m) => grosBuveurs(m).length > 0,
+        concernes: grosBuveurs
     },
     {
         id: 'portail',

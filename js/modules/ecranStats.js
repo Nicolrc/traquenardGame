@@ -135,8 +135,7 @@ export const EcranStats =
             ['Moyenne par manche', nombre(s.gorgees / s.manches)],
             ['Record en une manche', s.record],
             ['Sommes exactes', s.exacts],
-            ['Plus gros écart', s.plusGrosEcart],
-            ['Plafond atteint', s.plafonds]
+            ['Plus gros écart', s.plusGrosEcart]
         ])];
 
         if(mode !== 'donne' && s.classique.manches > 0)

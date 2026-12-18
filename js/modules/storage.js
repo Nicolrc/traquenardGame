@@ -1,4 +1,4 @@
-import { creerId } from './historique.js';
+import { convertirAnciennes, creerId } from './historique.js';
 
 export const Storage =
 {
@@ -65,7 +65,7 @@ export const Storage =
     getHistorique()
     {
         const historique = this.lire(this.KEYS.HISTORIQUE, []);
-        return Array.isArray(historique) ? historique : [];
+        return Array.isArray(historique) ? convertirAnciennes(historique) : [];
     },
 
     saveHistorique(historique)

@@ -544,12 +544,41 @@ dialog::backdrop
 
 #resultat-joueurs li
 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 8px 8px 12px;
+    padding: 12px;
     border: 2px solid var(--bleu);
     border-radius: 10px;
+}
+
+#resultat-joueurs h3
+{
+    margin: 0;
+    font-size: 22px;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+#resultat-joueurs p
+{
+    margin-top: 6px;
+    line-height: 1.3;
+}
+
+#resultat-joueurs .etiquette
+{
+    margin: 6px 0 0;
+}
+
+#resultat-somme
+{
+    font-size: 26px;
+    text-transform: uppercase;
+}
+
+#resultat-des,
+#resultat-tranquilles
+{
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 #resultat-joueurs .perdant
@@ -574,13 +603,6 @@ dialog::backdrop
     color: var(--jaune);
     background-color: var(--encre);
     border-radius: 10px;
-}
-
-.gorgees.sec
-{
-    color: inherit;
-    background: none;
-    opacity: .5;
 }
 
 #liste-distribution

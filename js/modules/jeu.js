@@ -66,11 +66,11 @@ export const jeu =
         document.querySelector(`[name="caisse"][value="${etat.caisse}"]`).checked = true;
         document.querySelector(`[name="mode"][value="${etat.mode}"]`).checked = true;
 
-        const { plafond, multiplicateurMax, aDistribuer } = CAISSES[etat.caisse];
+        const { multiplicateurMax, aDistribuer } = CAISSES[etat.caisse];
         const bonus = getSeuilBonus(getNbDes()) === 3 ? 'brelan' : 'double';
         document.getElementById('resume-caisse').textContent = etat.mode === 'classique'
-            ? `Bonus au ${bonus}, jusqu'à ×${multiplicateurMax}, ${plafond} gorgées max`
-            : `Bonus au ${bonus}, ${aDistribuer} gorgées à distribuer, ${plafond} max`;
+            ? `Bonus au ${bonus}, jusqu'à ×${multiplicateurMax}`
+            : `Bonus au ${bonus}, ${aDistribuer} gorgées à distribuer`;
         document.getElementById('nb-des').placeholder = `${getNbDes()} en ce moment`;
     },
 

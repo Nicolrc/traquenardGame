@@ -1,65 +1,38 @@
+import { gorgeesTexte, phraseDes, phraseJoueur, phraseSomme, phraseTranquilles } from './phrases.js';
 import { MESSAGE_PAR_DEFAUT, getRef, messageRef } from './refs.js';
 import { UI, creer, creerBouton } from './ui.js';
-
-const gorgeesTexte = (nombre) => `${nombre} gorgée${nombre > 1 ? 's' : ''}`;
-
-// Explique d'où viennent les gorgées d'un joueur
-function detailler(resultat, joueur)
-{
-    const { ecart, bonus, distribuees, brut, bu } = resultat.gorgees[joueur];
-    const morceaux = [];
-    if(ecart > 0)
-    {
-        morceaux.push(`écart ${ecart}${resultat.multiplicateur > 1 ? ` ×${resultat.multiplicateur}` : ''}`);
-    }
-    if(bonus > 0)
-    {
-        morceaux.push(`bonus des dés ${bonus}`);
-    }
-    if(distribuees > 0)
-    {
-        morceaux.push(`offert par ${resultat.distribution.donneur} ${distribuees}`);
-    }
-    if(brut > bu)
-    {
-        morceaux.push(`plafonné, ${brut} au départ`);
-    }
-    return morceaux.join(' + ').replace(' + plafonné', ', plafonné');
-}
 
 export function ouvrirResultat(resultat)
 {
     const refs = resultat.refs.map(getRef);
     const [titre, ...autres] = refs.filter(ref => !ref.surNom);
     const surNom = refs.filter(ref => ref.surNom);
+    const ecrire = (id, texte) => {
+        document.getElementById(id).textContent = texte;
+    };
 
-    document.getElementById('titre-resultat').textContent = titre ? messageRef(titre, resultat) : MESSAGE_PAR_DEFAUT;
+    ecrire('titre-resultat', titre ? messageRef(titre, resultat) : MESSAGE_PAR_DEFAUT);
     document.getElementById('resultat-refs').replaceChildren(
         ...autres.map(ref => creer('span', 'etiquette', messageRef(ref, resultat))));
-    document.getElementById('resultat-somme').textContent = resultat.des.length > 1
-        ? `${resultat.des.join(' + ')} = ${resultat.somme}`
-        : `Le dé a fait ${resultat.somme}`;
+    ecrire('resultat-somme', phraseSomme(resultat));
+    ecrire('resultat-des', phraseDes(resultat));
 
-    // Ceux qui boivent le plus en premier
-    const joueurs = resultat.paris.toSorted((a, b) => resultat.gorgees[b.joueur].bu - resultat.gorgees[a.joueur].bu);
-    document.getElementById('resultat-joueurs').replaceChildren(...joueurs.map(({ joueur, pari }) => {
-        const { bu } = resultat.gorgees[joueur];
+    // Seulement ceux qui boivent, le plus assoiffé en premier
+    const buveurs = resultat.paris
+        .map(({ joueur }) => ({ joueur, total: resultat.gorgees[joueur].total }))
+        .filter(({ total }) => total > 0)
+        .sort((a, b) => b.total - a.total);
+    document.getElementById('resultat-joueurs').replaceChildren(...buveurs.map(({ joueur, total }) => {
         const ligne = creer('li', resultat.perdants.includes(joueur) ? 'perdant' : '');
-
-        const infos = creer('div', 'nom');
-        infos.append(creer('strong', '', joueur));
+        ligne.append(creer('h3', '', `${joueur} boit ${gorgeesTexte(total)}`));
         surNom.filter(ref => ref.concernes(resultat).includes(joueur))
-            .forEach(ref => infos.append(creer('span', 'etiquette', messageRef(ref, resultat))));
-        const detail = detailler(resultat, joueur);
-        infos.append(creer('div', 'detail', `Pari : ${pari}${detail ? ` · ${detail}` : ''}`));
-
-        const verre = creer('span', bu > 0 ? 'gorgees' : 'gorgees sec', String(bu));
-        verre.setAttribute('aria-label', gorgeesTexte(bu));
-        ligne.append(infos, verre);
+            .forEach(ref => ligne.append(creer('span', 'etiquette', messageRef(ref, resultat))));
+        ligne.append(creer('p', '', phraseJoueur(resultat, joueur)));
         return ligne;
     }));
 
-    document.getElementById('resultat-suite').textContent = `${resultat.prochainALaMain} reprend la main.`;
+    ecrire('resultat-tranquilles', phraseTranquilles(resultat));
+    ecrire('resultat-suite', `${resultat.prochainALaMain} reprend la main.`);
     UI.ouvrir('dialog-resultat');
 }
 

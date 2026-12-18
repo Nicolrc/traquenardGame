@@ -2,9 +2,9 @@
 import { trouverRefs } from './refs.js';
 
 export const CAISSES = {
-    petite:  { nom: 'Petite caisse',  nbDes: 2, multiplicateurMax: 2, plafond: 5,  aDistribuer: 2 },
-    moyenne: { nom: 'Moyenne caisse', nbDes: 3, multiplicateurMax: 3, plafond: 10, aDistribuer: 3 },
-    grosse:  { nom: 'Grosse caisse',  nbDes: 4, multiplicateurMax: 3, plafond: 15, aDistribuer: 5 }
+    petite:  { nom: 'Petite caisse',  nbDes: 2, multiplicateurMax: 2, aDistribuer: 2 },
+    moyenne: { nom: 'Moyenne caisse', nbDes: 3, multiplicateurMax: 3, aDistribuer: 3 },
+    grosse:  { nom: 'Grosse caisse',  nbDes: 4, multiplicateurMax: 3, aDistribuer: 5 }
 };
 
 export const MODES = {
@@ -38,14 +38,14 @@ export function trouverBonus(des)
     return { actif: false, valeur: 0 };
 }
 
-// Recalcule totaux, plafond et refs à partir du détail par source
+// Recalcule les totaux et les refs à partir du détail par source
 function finaliser(resultat)
 {
     const gorgees = {};
     for(const [joueur, detail] of Object.entries(resultat.gorgees))
     {
-        const brut = detail.ecart * resultat.multiplicateur + detail.bonus + detail.distribuees;
-        gorgees[joueur] = { ...detail, brut, bu: Math.min(brut, resultat.plafond) };
+        const total = detail.ecart * resultat.multiplicateur + detail.bonus + detail.distribuees;
+        gorgees[joueur] = { ...detail, total };
     }
     const final = { ...resultat, gorgees };
     return { ...final, refs: trouverRefs(final) };
@@ -84,7 +84,7 @@ export function calculerManche({ paris, des, mode, caisse })
         multiplicateur = Math.min(multiplicateur, reglages.multiplicateurMax);
     }
 
-    // ecart est compté avant multiplicateur : brut = ecart × multiplicateur + bonus + distribuees
+    // ecart est compté avant multiplicateur : total = ecart × multiplicateur + bonus + distribuees
     const gorgees = {};
     paris.forEach(({ joueur }) => {
         gorgees[joueur] = {
@@ -102,7 +102,6 @@ export function calculerManche({ paris, des, mode, caisse })
         nbDes: des.length,
         des: [...des],
         paris: paris.map(p => ({ ...p })),
-        plafond: reglages.plafond,
         somme,
         bonusDes,
         exacts,

@@ -24,6 +24,16 @@ export function creerManche(resultat, partieId)
     };
 }
 
+// Les premières manches enregistrées avaient un plafond (brut / bu) : on garde ce qui a été bu
+export function convertirAnciennes(historique)
+{
+    return historique.map(manche => ({
+        ...manche,
+        gorgees: Object.fromEntries(Object.entries(manche.gorgees).map(([joueur, { brut, bu, total, ...detail }]) =>
+            [joueur, { ...detail, total: total ?? bu ?? brut }]))
+    }));
+}
+
 // Un filtre absent laisse tout passer
 export function filtrer(historique, { mode, caisse, partieId } = {})
 {
@@ -43,7 +53,6 @@ function creerStats(joueur)
         record: 0,
         exacts: 0,
         plusGrosEcart: 0,
-        plafonds: 0,
         refs: new Map(),
         classique: { manches: 0, x2Subis: 0, x3Subis: 0, x2Provoques: 0, x3Provoques: 0, sansMultiplicateur: 0, avecMultiplicateur: 0 },
         donne: { manches: 0, ecart: 0, bonus: 0, donnees: 0, recues: 0, donneurs: new Map(), volees: 0 }
@@ -54,7 +63,7 @@ const ajouter = (compteurs, cle, nombre) => compteurs.set(cle, (compteurs.get(cl
 
 function compterClassique(stats, manche, joueur)
 {
-    const { ecart, bu } = manche.gorgees[joueur];
+    const { ecart, total } = manche.gorgees[joueur];
     const perdu = manche.perdants.includes(joueur);
     const exact = manche.exacts.includes(joueur);
 
@@ -64,20 +73,18 @@ function compterClassique(stats, manche, joueur)
         stats[`x${x}Provoques`] += exact ? 1 : 0;
     });
     // Ce que le joueur aurait bu sans multiplicateur, et ce qui a été ajouté
-    const base = Math.min(ecart, bu);
+    const base = Math.min(ecart, total);
     stats.sansMultiplicateur += base;
-    stats.avecMultiplicateur += bu - base;
+    stats.avecMultiplicateur += total - base;
 }
 
 function compterDonne(stats, manche, joueur)
 {
-    const { ecart, bonus, distribuees, bu } = manche.gorgees[joueur];
+    const { ecart, bonus, distribuees } = manche.gorgees[joueur];
 
     stats.manches++;
-    // Si le plafond a coupé, on compte d'abord l'écart puis le bonus
-    const ecartBu = Math.min(ecart, bu);
-    stats.ecart += ecartBu;
-    stats.bonus += Math.min(bonus, bu - ecartBu);
+    stats.ecart += ecart;
+    stats.bonus += bonus;
 
     if(manche.distribution)
     {
@@ -107,15 +114,14 @@ export function calculerStats(manches)
                 parJoueur.set(joueur, creerStats(joueur));
             }
             const stats = parJoueur.get(joueur);
-            const { brut, bu } = manche.gorgees[joueur];
+            const { total } = manche.gorgees[joueur];
 
             stats.manches++;
             stats.perdues += manche.perdants.includes(joueur) ? 1 : 0;
             stats.exacts += manche.exacts.includes(joueur) ? 1 : 0;
-            stats.gorgees += bu;
-            stats.record = Math.max(stats.record, bu);
+            stats.gorgees += total;
+            stats.record = Math.max(stats.record, total);
             stats.plusGrosEcart = Math.max(stats.plusGrosEcart, manche.ecarts[joueur]);
-            stats.plafonds += brut > bu ? 1 : 0;
             // Une ref supprimée du tableau est simplement ignorée
             manche.refs
                 .filter(id => getRef(id)?.concernes(manche).includes(joueur))

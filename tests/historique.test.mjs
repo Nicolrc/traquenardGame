@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculerManche, appliquerDistribution } from '../js/modules/regles.js';
-import { calculerStats, creerManche, filtrer, oublierJoueur, trouverTitres } from '../js/modules/historique.js';
+import { calculerStats, convertirAnciennes, creerManche, filtrer, oublierJoueur, trouverTitres } from '../js/modules/historique.js';
 
 const jouer = (mode, caisse, paris, des) => calculerManche({
     mode, caisse, des, paris: Object.entries(paris).map(([joueur, pari]) => ({ joueur, pari }))
@@ -23,10 +23,10 @@ test('Classique : ×2 venu du double, personne ne le provoque', () => {
     assert.ok(calculerStats([classique]).every(s => s.classique.x2Provoques === 0));
 });
 
-test('Classique : ×3 subi, provoqué et plafonné', () => {
+test('Classique : ×3 subi, et provoqué', () => {
     const c = fiche([traquenard], 'C');
-    assert.deepEqual([c.classique.x3Subis, c.plafonds, c.plusGrosEcart], [1, 1, 7]);
-    assert.deepEqual([c.classique.sansMultiplicateur, c.classique.avecMultiplicateur], [7, 3]);
+    assert.deepEqual([c.classique.x3Subis, c.gorgees, c.plusGrosEcart], [1, 21, 7]);
+    assert.deepEqual([c.classique.sansMultiplicateur, c.classique.avecMultiplicateur], [7, 14]);
     assert.equal(fiche([traquenard], 'A').classique.x3Provoques, 1);
     assert.equal(c.refs.get('traquenard'), 1);
 });
@@ -62,6 +62,14 @@ test('Filtres et titres', () => {
 test("L'historique survit au passage en JSON et les ids sont uniques", () => {
     assert.deepEqual(calculerStats(JSON.parse(JSON.stringify(tout))), calculerStats(tout));
     assert.equal(new Set(tout.map(m => m.id)).size, 4);
+});
+
+test("Les manches enregistrées avec l'ancien plafond restent lisibles", () => {
+    const ancienne = structuredClone(traquenard);
+    ancienne.gorgees.C = { ecart: 7, bonus: 0, distribuees: 0, brut: 21, bu: 10 };
+    const [convertie] = convertirAnciennes([ancienne]);
+    assert.deepEqual(convertie.gorgees.C, { ecart: 7, bonus: 0, distribuees: 0, total: 10 });
+    assert.deepEqual(convertirAnciennes(tout), tout);
 });
 
 test("Effacer un joueur ne touche pas aux stats des autres", () => {
