@@ -412,3 +412,270 @@ gap: 1rem;
 {
     margin-bottom: 10px;
 }
+
+/*===========================================================================*/
+/* Version téléphone (portrait et paysage) */
+/*===========================================================================*/
+@media screen and (max-width: 600px), screen and (max-height: 500px)
+{
+    /* La page remplit l'écran, sans déborder sur les côtés */
+    body
+    {
+        box-sizing: border-box;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    main.container
+    {
+        box-sizing: border-box;
+        flex: 1;
+        display: flex;
+        height: auto;
+        margin-top: 10px;
+        padding: 12px;
+    }
+
+    #zone-des
+    {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #zone-des h2
+    {
+        margin: 4px 0 10px;
+    }
+
+    #resultat-total
+    {
+        font-size: 18px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    /* Évite le zoom quand on tape deux fois vite */
+    button,
+    input
+    {
+        touch-action: manipulation;
+    }
+
+    /* En-tête compact */
+    .logo
+    {
+        margin: 10px 0 10px 15px;
+    }
+
+    .logo img
+    {
+        display: block;
+        width: 100%;
+    }
+
+    .icon-button
+    {
+        width: auto;
+        margin: 8px;
+    }
+
+    .icon-button img
+    {
+        display: block;
+        margin: 0;
+    }
+
+    /* Dés : 3 par ligne */
+    .des
+    {
+        gap: 12px;
+        padding: 15px 0;
+    }
+
+    .des svg
+    {
+        width: 27%;
+        max-width: 110px;
+        height: auto;
+        margin: 0;
+    }
+
+    /* Gros boutons en bas, à portée de pouce */
+    .actions
+    {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .actions input
+    {
+        min-height: 54px;
+        margin: 0;
+    }
+
+    /* Menu paramètre */
+    .parameter
+    {
+        box-sizing: border-box;
+        width: 85vw;
+        max-width: 340px;
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
+    }
+
+    .parameter h3
+    {
+        margin: 0;
+    }
+
+    .parameter .separator
+    {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .parameter input
+    {
+        flex-shrink: 0;
+        min-height: 48px;
+        box-sizing: border-box;
+    }
+
+    /* Modales : en haut pour rester visibles au-dessus du clavier */
+    .modale
+    {
+        box-sizing: border-box;
+        top: 16px;
+        transform: translateX(-50%);
+        max-height: calc(100vh - 40px);
+        max-height: calc(100dvh - 40px);
+        overscroll-behavior: contain;
+    }
+
+    .vue h3
+    {
+        margin-top: 0;
+    }
+
+    .liste-joueur
+    {
+        margin-top: 25px;
+    }
+
+    .liste-joueur ul li,
+    .liste-ancien-joueur ul li
+    {
+        gap: 10px;
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .supprJoueur,
+    .ajouterJoueur
+    {
+        flex: none;
+        width: 44px;
+        max-width: none;
+    }
+
+    /* Pousse les icônes à droite */
+    .liste-ancien-joueur .ajouterJoueur
+    {
+        margin-left: auto;
+    }
+
+    #nom-parieur
+    {
+        margin-bottom: 10px;
+        font-size: 24px;
+        color: #f25430;
+        overflow-wrap: anywhere;
+    }
+
+    /* Fermer / Retour restent visibles même avec beaucoup de joueurs */
+    #fermer-modale-joueur,
+    #retour-nouveau-joueur
+    {
+        position: sticky;
+        bottom: 12px;
+        width: 100%;
+    }
+
+    #nom-perdant
+    {
+        font-size: 2rem;
+        overflow-wrap: anywhere;
+    }
+
+    #nombre-gorge
+    {
+        font-size: 1.5rem;
+    }
+
+    #continuer-paris
+    {
+        width: 100%;
+        min-height: 54px;
+    }
+
+    #notification
+    {
+        box-sizing: border-box;
+        width: 85%;
+        text-align: center;
+    }
+}
+
+/* Très petits téléphones */
+@media screen and (max-width: 340px)
+{
+    .conteneur-ajout .btn-dans-parametre
+    {
+        padding: 10px 4px;
+        font-size: 18px;
+    }
+}
+
+/* Téléphone en paysage : dés sur une ligne, boutons côte à côte */
+@media screen and (max-height: 500px) and (orientation: landscape)
+{
+    .logo
+    {
+        max-width: 260px;
+    }
+
+    #zone-des h2
+    {
+        display: none;
+    }
+
+    .des svg
+    {
+        width: 13%;
+        max-width: 90px;
+    }
+
+    .actions
+    {
+        flex-direction: row;
+    }
+
+    .actions input
+    {
+        flex: 1;
+    }
+
+    /* Le bouton reprend sa place en bas pour ne pas cacher la liste */
+    #fermer-modale-joueur,
+    #retour-nouveau-joueur
+    {
+        position: static;
+    }
+}

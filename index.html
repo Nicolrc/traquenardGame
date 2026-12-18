@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="fr">
     <head>
-        <title>jeux du des</title>
+        <title>Traquenard - Jeu de dés</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="css/style.css">
-        <script type="module" src="js/script.js"></script>
+        <script defer src="js/script.js"></script>
     </head>
     <body>
         <header>
@@ -20,16 +20,16 @@
                         <img src="img/parametre.svg" alt="Paramètres">
                     </button>
                     <div class="parameter">
-                    <h3>Paremetre</h3>
-                    <label for="nb-des">Nombre de dès</label>
-                    <input type="number" id="nb-des" min="1" max="6"/>
+                    <h3>Paramètres</h3>
+                    <label for="nb-des">Nombre de dés</label>
+                    <input type="number" id="nb-des" inputmode="numeric" min="1" max="6"/>
                     <input type="submit" id="valider-des" class="validation" value="Valider"/>
 
                     <hr class="separator">
 
                     <label>Gestion des joueurs</label>
                     <input type="button" id="ajouter-joueur" class="btn-dans-parametre" value="Ajouter un joueur"/>
-                    <input type="button" id="stat" class="btn-dans-parametre" value="Stat des joueurs"/>
+                    <input type="button" id="stat" class="btn-dans-parametre" value="Stats des joueurs"/>
                     </div>
                 </div>
             </nav>
@@ -38,14 +38,14 @@
             <div id="modale" class="modale">
                 <!--Vue1 : ajouter joueur-->
                 <div id="vue-ajouter-joueur" class="vue">
-                    <h3>Ajouter une grosse ciasse</h3>
+                    <h3>Ajouter une grosse caisse</h3>
                     <div class="conteneur-ajout">
                         <input type="text" name="nom-joueur" id="nom-joueur" class="input">
                         <input type="button" name="ajouter-nom-joueur" id="ajouter-nom-joueur" class="validation" value="Ajouter">
-                        <input type="button" name="joueur-enregistre" id="joueur-enregistre" class="btn-dans-parametre" value="Pseudo dejà ajouté">
+                        <input type="button" name="joueur-enregistre" id="joueur-enregistre" class="btn-dans-parametre" value="Pseudo déjà ajouté">
                     </div>
                     <div class="liste-joueur">
-                        <h3>Liste des grosses caisses en jeux :</h3>
+                        <h3>Liste des grosses caisses en jeu :</h3>
                         <ul>
                         </ul>
                     </div>
@@ -55,7 +55,7 @@
 
                 <!-- Vue2 reprendre joueur existant -->
                 <div id="vue-ancien-joueur" class="vue">
-                    <h3>Liste des grosses caisse déjà ajouté :</h3>
+                    <h3>Liste des grosses caisses déjà ajoutées :</h3>
                     <div class="liste-ancien-joueur">
                         <ul></ul>
                     </div>
@@ -64,10 +64,10 @@
 
                 <!-- Vue3 paris   -->
                 <div id="vue-modale-paris" class="vue">
-                    <h3>C'est l'heure du paris !</h3>
+                    <h3>C'est l'heure du pari !</h3>
                     <div id="nom-parieur"></div>
                     <div class="conteneur-ajout">
-                        <input type="number" name="chiffre-paris" id="chiffre-paris" class="input">
+                        <input type="number" name="chiffre-paris" id="chiffre-paris" inputmode="numeric" placeholder="Ton pari" class="input">
                         <input type="button" name="valider-paris" id="valider-paris" class="validation" value="Valider">
                         <input type="button" name="fermer-modale-joueur" id="fermer-paris" class="btn-rouge" value="Fermer">
                     </div>
@@ -95,7 +95,7 @@
         </header>
         <main class="container">
             <section id="zone-des">
-                <h2>Lancer de dès</h2>
+                <h2>Lancer de dés</h2>
                 <div id="resultat-total"></div>
                 <div class="zone-jeu">
                     <aside class="joueurs">
@@ -105,9 +105,9 @@
                         <!-- Dés générés en JS -->
                     </div>
                 </div>
-                <div>
-                    <input type="button" name="btn-lancer-Des" id="btn-lancer-Des" class="validation btnParis" value="Lancer le(s) dès">
-                    <input type="button" name="btn-lancer-partie" id="btn-lancer-partie" class="btn-dans-parametre" value="Lancer les paries">
+                <div class="actions">
+                    <input type="button" name="btn-lancer-Des" id="btn-lancer-Des" class="validation btnParis" value="Lancer le(s) dé(s)">
+                    <input type="button" name="btn-lancer-partie" id="btn-lancer-partie" class="btn-dans-parametre" value="Lancer les paris">
                 </div>
             </section>
         </main>
