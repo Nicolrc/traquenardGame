@@ -1,8 +1,9 @@
 import { DES_SVG } from './desSvg.js';
 import { etat, getNbDes, getPari, getParieur } from './etat.js';
 import { Joueurs } from './joueurs.js';
-import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage } from './regles.js';
+import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
+import { Storage } from './storage.js';
 import { UI, creer } from './ui.js';
 
 const NB_DES_MAX = 6;
@@ -25,6 +26,7 @@ export const jeu =
         }
         this.afficherJoueurs();
         this.afficherBoutonPrincipal();
+        this.afficherReglages();
         document.getElementById('btn-parameter').disabled = etat.phase !== 'paris';
     },
 
@@ -52,6 +54,19 @@ export const jeu =
             ligne.append(nom, creer('span', '', String(getPari(joueur) ?? '–')));
             return ligne;
         }));
+    },
+
+    afficherReglages()
+    {
+        document.querySelector(`[name="caisse"][value="${etat.caisse}"]`).checked = true;
+        document.querySelector(`[name="mode"][value="${etat.mode}"]`).checked = true;
+
+        const { plafond, multiplicateurMax, aDistribuer } = CAISSES[etat.caisse];
+        const bonus = getSeuilBonus(getNbDes()) === 3 ? 'brelan' : 'double';
+        document.getElementById('resume-caisse').textContent = etat.mode === 'classique'
+            ? `Bonus au ${bonus}, jusqu'à ×${multiplicateurMax}, ${plafond} gorgées max`
+            : `Bonus au ${bonus}, ${aDistribuer} gorgées à distribuer, ${plafond} max`;
+        document.getElementById('nb-des').placeholder = `${getNbDes()} en ce moment`;
     },
 
     afficherBoutonPrincipal()
@@ -215,14 +230,46 @@ export const jeu =
     // Réglages
     ////////////////////////////////////////////////////////////////
 
-    // Les paris déjà posés ne valent plus rien quand les règles changent
-    annulerParis()
+    chargerReglages()
     {
-        if(etat.paris.length > 0)
+        const { caisse, mode, nbDesManuel } = Storage.getParametres();
+        if(Object.hasOwn(CAISSES, caisse))
+        {
+            etat.caisse = caisse;
+        }
+        if(Object.hasOwn(MODES, mode))
+        {
+            etat.mode = mode;
+        }
+        if(Number.isInteger(nbDesManuel) && nbDesManuel >= 1 && nbDesManuel <= NB_DES_MAX)
+        {
+            etat.nbDesManuel = nbDesManuel;
+        }
+    },
+
+    changerReglages(reglages)
+    {
+        const avant = getNbDes();
+        Object.assign(etat, reglages);
+        // Les paris posés ne valent plus rien si le nombre de dés change
+        if(getNbDes() !== avant && etat.paris.length > 0)
         {
             etat.paris = [];
-            UI.notifier('Réglages changés : on reprend les paris à zéro');
+            UI.notifier('Nombre de dés changé : on reprend les paris à zéro');
         }
+        Storage.saveParametres({ caisse: etat.caisse, mode: etat.mode, nbDesManuel: etat.nbDesManuel });
+        this.afficher();
+    },
+
+    // Choisir une caisse remet son nombre de dés
+    changerCaisse(caisse)
+    {
+        this.changerReglages({ caisse, nbDesManuel: null });
+    },
+
+    changerMode(mode)
+    {
+        this.changerReglages({ mode });
     },
 
     changerNbDes(nbDes)
@@ -232,9 +279,7 @@ export const jeu =
             UI.notifier(`Choisis entre 1 et ${NB_DES_MAX} dés`);
             return false;
         }
-        etat.nbDesManuel = nbDes === CAISSES[etat.caisse].nbDes ? null : nbDes;
-        this.annulerParis();
-        this.afficher();
+        this.changerReglages({ nbDesManuel: nbDes === CAISSES[etat.caisse].nbDes ? null : nbDes });
         return true;
     }
 };

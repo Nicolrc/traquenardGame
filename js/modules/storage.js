@@ -3,7 +3,8 @@ export const Storage =
     KEYS:
     {
         PLAYERS: 'joueurs',
-        ACTIVE_PLAYERS: 'joueursActifs'
+        ACTIVE_PLAYERS: 'joueursActifs',
+        PARAMETRES: 'parametres'
     },
 
     // Une donnée absente ou abîmée ne doit pas bloquer le jeu
@@ -43,6 +44,17 @@ export const Storage =
     getActivePlayers()
     {
         return this.lire(this.KEYS.ACTIVE_PLAYERS, []);
+    },
+
+    // Caisse, mode et nombre de dés
+    getParametres()
+    {
+        return this.lire(this.KEYS.PARAMETRES, {});
+    },
+
+    saveParametres(parametres)
+    {
+        return this.ecrire(this.KEYS.PARAMETRES, parametres);
     },
 
     // Sauvegarde tous les joueurs

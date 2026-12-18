@@ -36,8 +36,27 @@
             <div class="vue">
                 <h2 id="titre-parametres">Paramètres</h2>
 
+                <fieldset class="bloc">
+                    <legend>Caisse</legend>
+                    <div class="choix">
+                        <label><input type="radio" name="caisse" value="petite"><span>Petite</span></label>
+                        <label><input type="radio" name="caisse" value="moyenne"><span>Moyenne</span></label>
+                        <label><input type="radio" name="caisse" value="grosse"><span>Grosse</span></label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="bloc">
+                    <legend>Mode</legend>
+                    <div class="choix">
+                        <label><input type="radio" name="mode" value="classique"><span>Classique</span></label>
+                        <label><input type="radio" name="mode" value="donne"><span>La Donne</span></label>
+                    </div>
+                </fieldset>
+
+                <p id="resume-caisse" class="discret"></p>
+
                 <form id="form-des" class="bloc" novalidate>
-                    <label for="nb-des">Nombre de dés</label>
+                    <label for="nb-des">Nombre de dés (avancé)</label>
                     <div class="ligne-champ">
                         <input type="number" id="nb-des" class="input" inputmode="numeric" min="1" max="6" placeholder="1 à 6">
                         <button type="submit" class="validation">OK</button>

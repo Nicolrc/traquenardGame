@@ -12,6 +12,7 @@ const surEnvoi = (id, action) => document.getElementById(id).addEventListener('s
 
 UI.init();
 Joueurs.init();
+jeu.chargerReglages();
 Joueurs.afficher();
 jeu.afficher();
 
@@ -24,6 +25,11 @@ surClic('ajouter-joueur', () => {
     UI.fermer('menu-parametres');
     UI.ouvrir('dialog-joueurs');
 });
+
+document.querySelectorAll('[name="caisse"]').forEach(choix =>
+    choix.addEventListener('change', () => jeu.changerCaisse(choix.value)));
+document.querySelectorAll('[name="mode"]').forEach(choix =>
+    choix.addEventListener('change', () => jeu.changerMode(choix.value)));
 
 surEnvoi('form-des', () => {
     const champ = document.getElementById('nb-des');
