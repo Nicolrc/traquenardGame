@@ -7,6 +7,7 @@ import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeu
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
 import { Storage } from './storage.js';
 import { UI, creer } from './ui.js';
+import { garderEcranAllume } from './veille.js';
 
 const NB_DES_MAX = 6;
 
@@ -115,6 +116,7 @@ export const jeu =
         }
         else if(getParieur())
         {
+            garderEcranAllume();
             this.demanderPari();
         }
         else
@@ -197,6 +199,8 @@ export const jeu =
         // Le menu et le bouton sont bloqués tant que les dés roulent
         etat.phase = 'lancer';
         this.afficher();
+        // Avec beaucoup de joueurs la page défile : on remonte sur les dés
+        window.scrollTo({ top: 0 });
         await animerDes(document.querySelector('.des'), etat.des, etat.resultat.bonusDes.valeur);
 
         if(etat.resultat.aDistribuer)

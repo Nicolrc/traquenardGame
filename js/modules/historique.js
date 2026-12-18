@@ -136,20 +136,20 @@ export function calculerStats(manches)
 }
 
 const TITRES = [
-    { nom: 'La plus grosse caisse', unite: 'gorgées', valeur: (s) => s.gorgees },
-    { nom: 'Le devin', unite: 'sommes exactes', valeur: (s) => s.exacts },
-    { nom: 'Le traquenardé', unite: '×3 subis', valeur: (s) => s.classique.x3Subis },
-    { nom: 'Le chat noir', unite: 'manches perdues', valeur: (s) => s.perdues },
-    { nom: 'Le distributeur', unite: 'gorgées données', valeur: (s) => s.donne.donnees }
+    { nom: 'La plus grosse caisse', unites: ['gorgée', 'gorgées'], valeur: (s) => s.gorgees },
+    { nom: 'Le devin', unites: ['somme exacte', 'sommes exactes'], valeur: (s) => s.exacts },
+    { nom: 'Le traquenardé', unites: ['×3 subi', '×3 subis'], valeur: (s) => s.classique.x3Subis },
+    { nom: 'Le chat noir', unites: ['manche perdue', 'manches perdues'], valeur: (s) => s.perdues },
+    { nom: 'Le distributeur', unites: ['gorgée donnée', 'gorgées données'], valeur: (s) => s.donne.donnees }
 ];
 
 // Un titre sans gagnant (valeur à 0) n'est pas attribué. En cas d'égalité, il est partagé.
 export function trouverTitres(stats)
 {
     return TITRES
-        .map(({ nom, unite, valeur }) => {
+        .map(({ nom, unites, valeur }) => {
             const meilleur = Math.max(0, ...stats.map(valeur));
-            return { nom, unite, valeur: meilleur, joueurs: stats.filter(s => valeur(s) === meilleur).map(s => s.joueur) };
+            return { nom, unite: unites[meilleur > 1 ? 1 : 0], valeur: meilleur, joueurs: stats.filter(s => valeur(s) === meilleur).map(s => s.joueur) };
         })
         .filter(titre => titre.valeur > 0);
 }

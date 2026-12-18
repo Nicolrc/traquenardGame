@@ -1,0 +1,17 @@
+{
+    "name": "Traquenard",
+    "short_name": "Traquenard",
+    "description": "Le jeu de dés des grosses caisses",
+    "lang": "fr",
+    "id": "./",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#FFD05A",
+    "theme_color": "#FFD05A",
+    "icons": [
+        { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
