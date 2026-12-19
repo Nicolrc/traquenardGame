@@ -380,6 +380,8 @@ input:focus-visible
 /* Le bouton principal reste à portée de pouce, même avec beaucoup de joueurs */
 .actions
 {
+    display: flex;
+    flex-direction: column;
     position: sticky;
     bottom: calc(10px + env(safe-area-inset-bottom));
 }
@@ -496,18 +498,73 @@ dialog::backdrop
     text-align: center;
 }
 
-#chiffre-paris
+#nom-parieur
 {
-    font-size: 28px;
-    text-align: center;
+    outline: none;
 }
 
-.erreur
+#pave-pari
 {
-    color: #b3260a;
+    display: grid;
+    grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+    gap: 6px;
 }
 
-.erreur:empty,
+.btn-pari
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 2px;
+    font-family: inherit;
+    font-size: 24px;
+    color: var(--encre);
+    background-color: var(--jaune);
+    border: 3px solid var(--encre);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* Somme déjà prise, avec le prénom de celui qui l'a */
+.btn-pari:disabled
+{
+    font-size: 18px;
+    color: #6b5555;
+    background-color: #ddd6c8;
+    border-color: #b3a79c;
+    opacity: 1;
+}
+
+.pris-par
+{
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bas-pari
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.bas-pari .lien
+{
+    padding: 0;
+}
+
+.invisible
+{
+    visibility: hidden;
+}
+
 .discret:empty
 {
     display: none;

@@ -32,6 +32,7 @@
             </ul>
             <div class="actions">
                 <button type="button" id="btn-principal" class="validation">Lancer les paris</button>
+                <button type="button" id="corriger-pari" class="lien" hidden>← Corriger le dernier pari</button>
             </div>
         </main>
 
@@ -105,16 +106,17 @@
 
         <!-- Pari, un joueur à la fois -->
         <dialog id="dialog-pari" class="tiroir" aria-labelledby="titre-pari">
-            <form id="form-pari" class="vue" novalidate>
+            <div class="vue">
                 <h2 id="titre-pari">C'est l'heure du pari !</h2>
-                <p id="nom-parieur" class="gros-nom"></p>
-                <label for="chiffre-paris" id="plage-pari"></label>
-                <input type="number" id="chiffre-paris" class="input" inputmode="numeric" enterkeyhint="done" autocomplete="off" autofocus>
-                <p id="erreur-pari" class="erreur" role="alert"></p>
-                <p id="deja-pris" class="discret"></p>
-                <button type="submit" class="validation">Valider</button>
-                <button type="button" class="btn-rouge" data-fermer>Fermer</button>
-            </form>
+                <p id="nom-parieur" class="gros-nom" tabindex="-1" autofocus></p>
+                <div id="pave-pari" role="group" aria-label="Choisis ton pari">
+                    <!-- Un bouton par somme possible, généré en JS -->
+                </div>
+                <div class="bas-pari">
+                    <button type="button" id="pari-precedent" class="lien">← Joueur précédent</button>
+                    <button type="button" class="btn-rouge" data-fermer>Fermer</button>
+                </div>
+            </div>
         </dialog>
 
         <!-- La Donne : distribution des gorgées -->

@@ -69,8 +69,9 @@ surEnvoi('form-joueur', () => {
     champ.focus();
 });
 
-// === Paris (la touche Entrée du clavier valide le formulaire) ===
-surEnvoi('form-pari', () => jeu.validerPari(document.getElementById('chiffre-paris').value));
+// === Paris ===
+surClic('pari-precedent', () => jeu.corrigerPari());
+surClic('corriger-pari', () => jeu.corrigerPari());
 
 // === Distribution : Échap ne doit pas faire perdre la manche ===
 const distribution = document.getElementById('dialog-distribution');

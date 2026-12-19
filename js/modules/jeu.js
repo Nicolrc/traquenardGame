@@ -5,10 +5,12 @@ import { Joueurs } from './joueurs.js';
 import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus, trouverBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
 import { Storage } from './storage.js';
-import { UI, creer } from './ui.js';
+import { UI, creer, creerBouton } from './ui.js';
 import { garderEcranAllume } from './veille.js';
 
 const NB_DES_MAX = 6;
+// Un double toucher ne doit pas parier aussi pour le joueur suivant
+const DELAI_ENTRE_PARIS = 300;
 
 // Orchestration de la manche et affichage de l'écran principal
 export const jeu =
@@ -76,8 +78,9 @@ export const jeu =
     afficherBoutonPrincipal()
     {
         const bouton = document.getElementById('btn-principal');
-        const pret = etat.joueurs.length >= 2 && !getParieur();
+        const pret = this.estPret();
         bouton.disabled = etat.phase !== 'paris';
+        document.getElementById('corriger-pari').hidden = !pret;
         bouton.classList.toggle('pret', pret);
 
         if(etat.phase === 'lancer')
@@ -101,6 +104,12 @@ export const jeu =
     ////////////////////////////////////////////////////////////////
     // Déroulement d'une manche
     ////////////////////////////////////////////////////////////////
+
+    // Tous les paris sont faits, il n'y a plus qu'à lancer
+    estPret()
+    {
+        return etat.phase === 'paris' && etat.joueurs.length >= 2 && !getParieur();
+    },
 
     // Le gros bouton fait toujours l'étape suivante
     etapeSuivante()
@@ -133,50 +142,43 @@ export const jeu =
             return;
         }
 
-        document.getElementById('nom-parieur').textContent = getParieur();
-        document.getElementById('plage-pari').textContent = `Un chiffre entre ${min} et ${max}`;
-        document.getElementById('deja-pris').textContent = etat.paris.length > 0
-            ? `Déjà pris : ${etat.paris.map(p => p.pari).sort((a, b) => a - b).join(', ')}`
-            : '';
-        document.getElementById('erreur-pari').textContent = '';
-
-        const champ = document.getElementById('chiffre-paris');
-        champ.value = '';
-        champ.placeholder = `${min} à ${max}`;
+        const nom = document.getElementById('nom-parieur');
+        nom.textContent = getParieur();
+        this.afficherPave(min, max);
+        // Le bouton garde sa place même caché : la grille ne bouge pas entre deux joueurs
+        document.getElementById('pari-precedent').classList.toggle('invisible', etat.paris.length === 0);
         UI.ouvrir('dialog-pari');
-        champ.focus();
+        nom.focus();
     },
 
-    // Renvoie le message d'erreur, ou null si le pari est bon
-    verifierPari(pari)
+    // Un gros bouton par somme possible, grisé si elle est déjà prise
+    afficherPave(min, max)
     {
-        const { min, max } = getPlage(getNbDes());
-        if(!Number.isInteger(pari))
-        {
-            return 'Choisis un chiffre rond, champion !';
-        }
-        if(pari < min || pari > max)
-        {
-            return `Avec ces dés, c'est entre ${min} et ${max}. Pose ton verre !`;
-        }
-        if(etat.paris.some(p => p.pari === pari))
-        {
-            return 'Déjà parié ! Trouve autre chose.';
-        }
-        return null;
+        const ouverture = performance.now();
+        const sommes = Array.from({ length: max - min + 1 }, (_, index) => min + index);
+        const pave = document.getElementById('pave-pari');
+        // Avec 6 dés il y a 31 sommes : on serre pour éviter de défiler
+        const colonnes = sommes.length > 26 ? 6 : sommes.length > 16 ? 5 : 4;
+        pave.style.setProperty('--colonnes', colonnes);
+        pave.replaceChildren(...sommes.map(somme => {
+            const bouton = creerBouton('btn-pari', String(somme), () => {
+                if(performance.now() - ouverture > DELAI_ENTRE_PARIS)
+                {
+                    this.validerPari(somme);
+                }
+            });
+            const pris = etat.paris.find(p => p.pari === somme);
+            if(pris)
+            {
+                bouton.disabled = true;
+                bouton.append(creer('span', 'pris-par', pris.joueur));
+            }
+            return bouton;
+        }));
     },
 
-    validerPari(saisie)
+    validerPari(pari)
     {
-        const pari = saisie.trim() === '' ? NaN : Number(saisie);
-        const erreur = this.verifierPari(pari);
-        if(erreur)
-        {
-            document.getElementById('erreur-pari').textContent = erreur;
-            document.getElementById('chiffre-paris').select();
-            return;
-        }
-
         etat.paris.push({ joueur: getParieur(), pari });
         this.afficher();
 
@@ -187,6 +189,17 @@ export const jeu =
         else
         {
             UI.fermer('dialog-pari');
+        }
+    },
+
+    // Annule le dernier pari et redonne la main à son joueur
+    corrigerPari()
+    {
+        if(etat.phase === 'paris' && etat.paris.length > 0)
+        {
+            etat.paris.pop();
+            this.afficher();
+            this.demanderPari();
         }
     },
 
