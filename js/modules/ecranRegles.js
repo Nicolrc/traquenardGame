@@ -55,10 +55,10 @@ function creerExemple(titre, mode, paris, des, distribuerA = null)
     return exemple;
 }
 
-const parier = (nico, lea, max) => [
-    { joueur: 'Nico', pari: nico },
-    { joueur: 'Léa', pari: lea },
-    { joueur: 'Max', pari: max }
+const parier = (eloi, alexis, nico) => [
+    { joueur: 'Eloi', pari: eloi },
+    { joueur: 'Alexis', pari: alexis },
+    { joueur: 'Nico', pari: nico }
 ];
 
 function creerPrincipe()
@@ -156,7 +156,7 @@ function creerDonne()
             `Bonus des dés (double, ou brelan à partir de 3 dés) : tout le monde boit (${parCaisse(c => BONUS_POUR_TOUS[c.bonusPourTous])}).`,
             'Bonus et somme exacte en même temps : le bonus l\'emporte. Personne ne distribue, et le perdant boit son dû en plus.'
         ]),
-        creerExemple('Exemple : la somme exacte', 'donne', parier(6, 7, 11), [3, 4], 'Nico'),
+        creerExemple('Exemple : la somme exacte', 'donne', parier(6, 7, 11), [3, 4], 'Eloi'),
         creerExemple('Exemple : le double l\'emporte', 'donne', parier(8, 10, 5), [5, 5])
     ];
 }

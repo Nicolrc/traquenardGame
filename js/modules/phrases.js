@@ -17,6 +17,9 @@ function origineBonus(manche)
     return `${bonusPourTous === 'moitie' ? 'moitié du ' : ''}${nomBonus(manche)}`;
 }
 
+// « de Nico », « d'Alexis »
+const de = (nom) => /^[aeiou]/i.test(nom.normalize('NFD')) ? `d'${nom}` : `de ${nom}`;
+
 const majuscule = (texte) => texte[0].toUpperCase() + texte.slice(1);
 
 export function phraseSomme({ des, somme })
@@ -35,7 +38,7 @@ export function phraseDes(manche)
         const effet = { 1: 'Rien à multiplier en petite caisse.', 2: 'Les gorgées sont doublées.', 3: 'Les gorgées sont triplées.' }[multiplicateur];
         if(bonusDes.actif)
         {
-            return `${majuscule(nomBonus(manche))}${exact ? ` et somme exacte de ${exact}` : ''} ! ${effet}`;
+            return `${majuscule(nomBonus(manche))}${exact ? ` et somme exacte ${de(exact)}` : ''} ! ${effet}`;
         }
         return exact ? `${exact} a trouvé la somme exacte ! ${effet}` : '';
     }
@@ -81,7 +84,7 @@ export function phraseJoueur(manche, joueur)
         const { donneur } = manche.distribution;
         return donneur === joueur
             ? `Tu as dit ${pari}, pile le résultat, et tu en as gardé pour toi.`
-            : `Tu as dit ${pari}. C'est un cadeau de ${donneur}.`;
+            : `Tu as dit ${pari}. C'est un cadeau ${de(donneur)}.`;
     }
     return `Tu as dit ${pari}. C'est la faute du ${nomBonus(manche)}.`;
 }
@@ -118,7 +121,7 @@ export function calculJoueur(manche, joueur)
         {
             return `${debut} Boit ${bonus} (${origineBonus(manche)})`;
         }
-        return distribuees > 0 ? `${debut} Boit ${distribuees} (cadeau de ${manche.distribution.donneur})` : debut;
+        return distribuees > 0 ? `${debut} Boit ${distribuees} (cadeau ${de(manche.distribution.donneur)})` : debut;
     }
 
     const debut = `Pari ${pari}. Écart ${ecartReel}${estMoitie(manche) ? ` → moitié : ${ecart}` : ''}`;
