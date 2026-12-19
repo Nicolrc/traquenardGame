@@ -28,6 +28,13 @@ jeu.chargerTotaux();
 Joueurs.afficher();
 jeu.afficher();
 
+// Nouvelle partie : le bouton laisse place à une question avant de tout remettre à zéro
+function demanderConfirmation(active)
+{
+    document.getElementById('nouvelle-partie').hidden = active;
+    document.getElementById('confirmer-partie').hidden = !active;
+}
+
 // === Écran principal ===
 surClic('btn-principal', async () => {
     // iPhone : on demande au premier lancer, puis dès le premier toucher aux ouvertures suivantes
@@ -37,7 +44,12 @@ surClic('btn-principal', async () => {
     }
     jeu.etapeSuivante();
 });
-surClic('btn-parameter', () => UI.ouvrir('menu-parametres'));
+surClic('btn-parameter', () => {
+    // Le menu s'ouvre toujours dans le même état
+    document.getElementById('plus-options').open = false;
+    demanderConfirmation(false);
+    UI.ouvrir('menu-parametres');
+});
 
 // === Menu paramètres ===
 surClic('ajouter-joueur', () => {
@@ -56,6 +68,16 @@ surClic('regles', () => {
 });
 
 surClic('nouvelle-partie', () => {
+    demanderConfirmation(true);
+    document.getElementById('partie-annuler').focus();
+});
+
+surClic('partie-annuler', () => {
+    demanderConfirmation(false);
+    document.getElementById('nouvelle-partie').focus();
+});
+
+surClic('partie-oui', () => {
     UI.fermer('menu-parametres');
     jeu.nouvellePartie();
 });

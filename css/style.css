@@ -1391,12 +1391,94 @@ ol.regles-liste
     transform: translateX(30px);
 }
 
-.separator
+.entete-menu
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.croix
+{
+    flex: none;
+    width: 48px;
+    height: 48px;
+    margin: -8px -10px -8px 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--encre);
+    background: none;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.parameter .cote-a-cote > *
+{
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px;
+    font-size: 18px;
+}
+
+#plus-options summary
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    list-style: none;
+    border-top: 2px solid var(--encre);
+    border-bottom: 2px solid var(--encre);
+    cursor: pointer;
+}
+
+#plus-options summary::-webkit-details-marker
+{
+    display: none;
+}
+
+#plus-options summary::after
+{
+    content: '+';
+    font-size: 26px;
+}
+
+#plus-options[open] summary::after
+{
+    content: '-';
+}
+
+#form-des
+{
+    margin: 12px 0;
+}
+
+.bas-menu
+{
+    margin-top: auto;
+    text-align: center;
+}
+
+.bas-menu p
+{
+    margin-bottom: 10px;
+}
+
+.btn-contour
 {
     width: 100%;
-    margin: 0;
-    border: 0;
-    border-top: 2px solid var(--encre);
+    min-height: 48px;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--encre);
+    background: none;
+    border: 2px solid var(--encre);
+    border-radius: 10px;
+    cursor: pointer;
 }
 
 /*===========================================================================*/

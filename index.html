@@ -40,7 +40,10 @@
         <!-- Menu paramètres -->
         <dialog id="menu-parametres" class="parameter" aria-labelledby="titre-parametres">
             <div class="vue">
-                <h2 id="titre-parametres">Paramètres</h2>
+                <div class="entete-menu">
+                    <h2 id="titre-parametres">Paramètres</h2>
+                    <button type="button" class="croix" aria-label="Fermer" data-fermer>×</button>
+                </div>
 
                 <fieldset class="bloc">
                     <legend>Caisse</legend>
@@ -61,28 +64,37 @@
 
                 <p id="resume-caisse" class="discret"></p>
 
-                <form id="form-des" class="bloc" novalidate>
-                    <label for="nb-des">Nombre de dés</label>
-                    <div class="ligne-champ">
-                        <input type="number" id="nb-des" class="input" inputmode="numeric" min="1" max="6" placeholder="1 à 6">
-                        <button type="submit" class="validation">OK</button>
-                    </div>
-                </form>
-
-                <label class="interrupteur">
-                    Secouer pour lancer
-                    <input type="checkbox" id="secouer" role="switch">
-                </label>
-
-                <hr class="separator">
-
-                <button type="button" id="ajouter-joueur" class="btn-dans-parametre">Gérer les joueurs</button>
                 <div class="cote-a-cote">
+                    <button type="button" id="ajouter-joueur" class="btn-dans-parametre">Joueurs</button>
                     <button type="button" id="stat" class="btn-dans-parametre">Stats</button>
                     <button type="button" id="regles" class="btn-dans-parametre">Règles</button>
                 </div>
-                <button type="button" id="nouvelle-partie" class="btn-dans-parametre">Nouvelle partie</button>
-                <button type="button" class="btn-rouge" data-fermer>Fermer</button>
+
+                <details id="plus-options">
+                    <summary>Plus d'options</summary>
+                    <form id="form-des" class="bloc" novalidate>
+                        <label for="nb-des">Nombre de dés</label>
+                        <div class="ligne-champ">
+                            <input type="number" id="nb-des" class="input" inputmode="numeric" min="1" max="6" placeholder="1 à 6">
+                            <button type="submit" class="validation">OK</button>
+                        </div>
+                    </form>
+                    <label class="interrupteur">
+                        Secouer pour lancer
+                        <input type="checkbox" id="secouer" role="switch">
+                    </label>
+                </details>
+
+                <div class="bas-menu">
+                    <button type="button" id="nouvelle-partie" class="btn-contour">Nouvelle partie</button>
+                    <div id="confirmer-partie" role="group" aria-labelledby="question-partie" hidden>
+                        <p id="question-partie">On remet les compteurs de la partie à zéro ?</p>
+                        <div class="cote-a-cote">
+                            <button type="button" id="partie-annuler" class="btn-contour">Annuler</button>
+                            <button type="button" id="partie-oui" class="btn-rouge">Oui</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </dialog>
 
