@@ -6,6 +6,8 @@ import { REFS, messageRef } from './refs.js';
 import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage } from './regles.js';
 import { UI, creer, creerBouton } from './ui.js';
 
+const CAISSE_EXEMPLES = 'moyenne';
+
 function creerListe(textes, balise = 'ul')
 {
     const liste = creer(balise, 'regles-liste');
@@ -36,7 +38,7 @@ function creerBuveurs(resultat)
 // Joue une vraie manche avec les règles du jeu et l'explique
 function creerExemple(titre, mode, paris, des, distribuerA = null)
 {
-    let resultat = calculerManche({ mode, caisse: 'moyenne', paris, des });
+    let resultat = calculerManche({ mode, caisse: CAISSE_EXEMPLES, paris, des });
     if(resultat.aDistribuer)
     {
         resultat = appliquerDistribution(resultat, { [distribuerA]: resultat.aDistribuer.quantite });
@@ -44,7 +46,7 @@ function creerExemple(titre, mode, paris, des, distribuerA = null)
 
     const exemple = creer('section', 'exemple');
     exemple.append(
-        creer('h3', '', titre),
+        creer('h3', '', `${titre} (${CAISSES[CAISSE_EXEMPLES].nom.toLowerCase()})`),
         creer('p', '', `Paris : ${paris.map(p => `${p.joueur} ${p.pari}`).join(', ')}.`),
         creer('p', '', `Dés : ${des.join(', ')}. ${phraseSomme(resultat)}.`),
         creer('p', '', phraseDes(resultat)),
@@ -78,12 +80,21 @@ function creerPrincipe()
 const ECHELLES = { moitie: 'la moitié de son écart', entier: 'son écart' };
 const BONUS_POUR_TOUS = { un: '1 gorgée', moitie: 'la moitié du dé répété', valeur: 'la valeur du dé répété' };
 
+// « la moitié de son écart (petite caisse, moyenne caisse) ou son écart (grosse caisse) »
+function phraseEchelles()
+{
+    return Object.entries(ECHELLES).map(([echelle, texte]) => {
+        const noms = Object.values(CAISSES).filter(c => c.echelle === echelle).map(c => c.nom.toLowerCase());
+        return `${texte} (${noms.join(', ')})`;
+    }).join(' ou ');
+}
+
 function creerCaisses()
 {
     const caisses = Object.entries(CAISSES);
     const lignes = [
         ['Le perdant boit', c => ECHELLES[c.echelle]],
-        ['Multiplicateur (Classique)', c => c.multiplicateur ? "jusqu'à ×3" : 'aucun'],
+        ['Multiplicateur (Classique)', c => c.multiplicateur ? '×2 ou ×3' : 'aucun'],
         ['Gorgées à distribuer (La Donne)', c => c.distribution],
         ['Bonus des dés, chacun boit (La Donne)', c => BONUS_POUR_TOUS[c.bonusPourTous]]
     ];
@@ -118,36 +129,35 @@ function creerCaisses()
 
 function creerClassique()
 {
-    // Les caisses qui ne vont pas jusqu'au ×3
-    const limitees = Object.values(CAISSES).filter(c => !c.multiplicateur)
+    const sansMultiplicateur = Object.values(CAISSES).filter(c => !c.multiplicateur)
         .map(c => `${c.nom} : rien n'est multiplié.`);
     return [
-        creer('p', '', 'Le perdant boit son écart. Les dés peuvent faire grimper l\'addition :'),
+        creer('p', '', `Le perdant boit ${phraseEchelles()}. Les dés peuvent faire grimper l'addition :`),
         creerListe([
-            'Bonus des dés (double ou brelan selon la caisse) : ×2.',
+            'Bonus des dés (double, ou brelan à partir de 3 dés) : ×2.',
             'Quelqu\'un trouve la somme exacte : ×2.',
             'Les deux en même temps : ×3.',
-            ...limitees
+            ...sansMultiplicateur
         ]),
-        creerExemple('Exemple : un double', 'classique', parier(10, 11, 14), [2, 2, 5]),
-        creerExemple('Exemple : le traquenard', 'classique', parier(9, 12, 16), [3, 3, 3])
+        creerExemple('Exemple : un double', 'classique', parier(7, 9, 12), [4, 4]),
+        creerExemple('Exemple : le traquenard', 'classique', parier(4, 6, 9), [3, 3])
     ];
 }
 
 function creerDonne()
 {
-    const quantites = Object.values(CAISSES)
-        .map(c => `${c.nom.toLowerCase()} ${c.distribution}`).join(', ');
+    const parCaisse = (valeur) => Object.values(CAISSES)
+        .map(c => `${c.nom.toLowerCase()} ${valeur(c)}`).join(', ');
     return [
-        creer('p', '', 'Le perdant boit son écart, sans multiplicateur. Mais :'),
+        creer('p', '', `Le perdant boit ${phraseEchelles()}, sans multiplicateur. Mais :`),
         creerListe([
-            `Si tu trouves la somme exacte, tu distribues des gorgées à qui tu veux, sauf au perdant (${quantites}).`,
+            `Si tu trouves la somme exacte, tu distribues des gorgées à qui tu veux, sauf au perdant (${parCaisse(c => c.distribution)}).`,
             'Si tous les autres sont perdants (toujours le cas à deux joueurs), il n\'y a pas de distribution.',
-            'Bonus des dés (double ou brelan selon la caisse) : tout le monde boit la valeur du dé répété. Un double de 4, c\'est 4 gorgées chacun.',
-            'Double et somme exacte en même temps : le double l\'emporte. Personne ne distribue, et le perdant boit son écart en plus.'
+            `Bonus des dés (double, ou brelan à partir de 3 dés) : tout le monde boit (${parCaisse(c => BONUS_POUR_TOUS[c.bonusPourTous])}).`,
+            'Bonus et somme exacte en même temps : le bonus l\'emporte. Personne ne distribue, et le perdant boit son dû en plus.'
         ]),
-        creerExemple('Exemple : la somme exacte', 'donne', parier(11, 12, 15), [1, 4, 6], 'Léa'),
-        creerExemple('Exemple : le double l\'emporte', 'donne', parier(9, 11, 14), [3, 3, 5])
+        creerExemple('Exemple : la somme exacte', 'donne', parier(6, 7, 11), [3, 4], 'Nico'),
+        creerExemple('Exemple : le double l\'emporte', 'donne', parier(8, 10, 5), [5, 5])
     ];
 }
 
@@ -156,8 +166,8 @@ function creerRefs()
     const liste = creer('dl', 'regles-refs');
     REFS.toSorted((a, b) => a.priorite - b.priorite).forEach(ref => {
         const bloc = creer('div');
-        // Le message du traquenard dépend de la manche : ici on montre la version ×3
-        bloc.append(creer('dt', '', messageRef(ref, { multiplicateur: 3 })), creer('dd', '', ref.situation));
+        // Le multiplicateur dépend de la manche et de la caisse : ici on ne l'affiche pas
+        bloc.append(creer('dt', '', messageRef(ref, { multiplicateur: 1 })), creer('dd', '', ref.situation));
         liste.append(bloc);
     });
     return [
