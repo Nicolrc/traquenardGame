@@ -6,6 +6,7 @@ import { creerManche, totauxPartie } from './historique.js';
 import { Joueurs } from './joueurs.js';
 import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus, trouverBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
+import { Secousse } from './secousse.js';
 import { Storage } from './storage.js';
 import { UI, creer, creerBouton } from './ui.js';
 import { garderEcranAllume } from './veille.js';
@@ -14,6 +15,7 @@ const NB_DES_MAX = 6;
 // Un double toucher ne doit pas parier aussi pour le joueur suivant
 const DELAI_ENTRE_PARIS = 300;
 const PAUSE_COMPTEURS = 1300;
+const DUREE_TREMBLEMENT = 300;
 
 // Orchestration de la manche et affichage de l'écran principal
 export const jeu =
@@ -113,6 +115,7 @@ export const jeu =
         document.getElementById('resume-caisse').textContent = etat.mode === 'classique'
             ? `Bonus au ${bonus}, jusqu'à ×${multiplicateurMax}`
             : `Bonus au ${bonus}, ${aDistribuer} gorgées à distribuer`;
+        document.getElementById('secouer').checked = etat.secouer;
         document.getElementById('nb-des').placeholder = `${getNbDes()} en ce moment`;
     },
 
@@ -122,6 +125,7 @@ export const jeu =
         const pret = this.estPret();
         bouton.disabled = etat.phase !== 'paris';
         document.getElementById('corriger-pari').hidden = !pret;
+        document.getElementById('aide-secouer').hidden = !pret || !Secousse.disponible;
         bouton.classList.toggle('pret', pret);
 
         if(etat.phase === 'lancer')
@@ -150,6 +154,23 @@ export const jeu =
     estPret()
     {
         return etat.phase === 'paris' && etat.joueurs.length >= 2 && !getParieur();
+    },
+
+    // Une secousse ne compte qu'au moment du lancer, sans rien d'ouvert par-dessus
+    peutSecouer()
+    {
+        return this.estPret() && !document.querySelector('dialog[open]');
+    },
+
+    // Pendant que les dés roulent, chaque coup les fait trembler un peu plus
+    trembler()
+    {
+        const zone = document.querySelector('.des');
+        if(etat.phase === 'lancer' && !zone.classList.contains('secoue'))
+        {
+            zone.classList.add('secoue');
+            setTimeout(() => zone.classList.remove('secoue'), DUREE_TREMBLEMENT);
+        }
     },
 
     // Le gros bouton fait toujours l'étape suivante
@@ -326,7 +347,11 @@ export const jeu =
 
     chargerReglages()
     {
-        const { caisse, mode, nbDesManuel } = Storage.getParametres();
+        const { caisse, mode, nbDesManuel, secouer, mouvementAutorise } = Storage.getParametres();
+        // Activé par défaut, y compris pour ceux qui jouaient avant ce réglage
+        etat.secouer = secouer !== false;
+        etat.mouvementAutorise = mouvementAutorise === true;
+        Secousse.regler(etat.secouer);
         if(Object.hasOwn(CAISSES, caisse))
         {
             etat.caisse = caisse;
@@ -351,8 +376,37 @@ export const jeu =
             etat.paris = [];
             UI.notifier('Nombre de dés changé : on reprend les paris à zéro');
         }
-        Storage.saveParametres({ caisse: etat.caisse, mode: etat.mode, nbDesManuel: etat.nbDesManuel });
+        const { caisse, mode, nbDesManuel, secouer, mouvementAutorise } = etat;
+        Storage.saveParametres({ caisse, mode, nbDesManuel, secouer, mouvementAutorise });
         this.afficher();
+    },
+
+    // iPhone : demande l'autorisation de suivre les mouvements, et retient la réponse.
+    // Doit être appelé directement par un toucher.
+    async autoriserSecousse()
+    {
+        if(!etat.secouer || Secousse.autorise)
+        {
+            return;
+        }
+        const reponse = await Secousse.demander();
+        if(reponse === 'non')
+        {
+            Secousse.regler(false);
+            this.changerReglages({ secouer: false, mouvementAutorise: false });
+            UI.notifier("Ton téléphone a dit non aux secousses. Le bouton marche toujours !");
+        }
+        else if(reponse === 'oui')
+        {
+            this.changerReglages({ mouvementAutorise: true });
+        }
+    },
+
+    changerSecouer(secouer)
+    {
+        Secousse.regler(secouer);
+        this.changerReglages({ secouer });
+        return this.autoriserSecousse();
     },
 
     // Choisir une caisse remet son nombre de dés

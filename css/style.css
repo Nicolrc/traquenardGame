@@ -254,6 +254,18 @@ input:focus-visible
     height: auto;
 }
 
+/* Le téléphone est secoué pendant le lancer */
+.des.secoue
+{
+    animation: trembler .1s linear 3;
+}
+
+@keyframes trembler
+{
+    25% { transform: translate(-7px, 5px) rotate(-2deg); }
+    75% { transform: translate(7px, -5px) rotate(2deg); }
+}
+
 /* Les dés du double ou du brelan */
 .de.gagnant
 {
@@ -476,6 +488,11 @@ input:focus-visible
 {
     width: 100%;
     min-height: 58px;
+}
+
+#aide-secouer
+{
+    margin-top: 8px;
 }
 
 #btn-principal.pret
@@ -1328,6 +1345,52 @@ ol.regles-liste
     outline-offset: 2px;
 }
 
+/* Interrupteur habillé en pixel */
+.interrupteur
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.interrupteur input
+{
+    flex: none;
+    width: 64px;
+    height: 34px;
+    margin: 0;
+    padding: 3px;
+    appearance: none;
+    background-color: #ddd6c8;
+    border: 3px solid var(--encre);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.interrupteur input::before
+{
+    content: '';
+    display: block;
+    width: 22px;
+    height: 100%;
+    background-color: var(--encre);
+    border-radius: 4px;
+    transition: transform .15s;
+}
+
+.interrupteur input:checked
+{
+    background-color: var(--jaune);
+}
+
+.interrupteur input:checked::before
+{
+    transform: translateX(30px);
+}
+
 .separator
 {
     width: 100%;
@@ -1404,7 +1467,8 @@ ol.regles-liste
         animation: apparaitre .3s linear;
     }
 
-    .fete
+    .fete,
+    .des.secoue
     {
         animation: none;
     }

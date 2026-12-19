@@ -3,6 +3,7 @@ import { EcranStats } from './modules/ecranStats.js';
 import { etat } from './modules/etat.js';
 import { Joueurs } from './modules/joueurs.js';
 import { jeu } from './modules/jeu.js';
+import { Secousse } from './modules/secousse.js';
 import { UI } from './modules/ui.js';
 
 // Les modules sont exécutés une fois la page prête : pas besoin d'attendre DOMContentLoaded
@@ -16,13 +17,26 @@ UI.init();
 EcranStats.init();
 EcranRegles.init();
 Joueurs.init();
+Secousse.init({
+    peutLancer: () => jeu.peutSecouer(),
+    lancer: () => jeu.etapeSuivante(),
+    trembler: () => jeu.trembler(),
+    quandDisponible: () => jeu.afficherBoutonPrincipal()
+});
 jeu.chargerReglages();
 jeu.chargerTotaux();
 Joueurs.afficher();
 jeu.afficher();
 
 // === Écran principal ===
-surClic('btn-principal', () => jeu.etapeSuivante());
+surClic('btn-principal', async () => {
+    // iPhone : on demande au premier lancer, puis dès le premier toucher aux ouvertures suivantes
+    if(jeu.estPret() || etat.mouvementAutorise)
+    {
+        await jeu.autoriserSecousse();
+    }
+    jeu.etapeSuivante();
+});
 surClic('btn-parameter', () => UI.ouvrir('menu-parametres'));
 
 // === Menu paramètres ===
@@ -50,6 +64,8 @@ document.querySelectorAll('[name="caisse"]').forEach(choix =>
     choix.addEventListener('change', () => jeu.changerCaisse(choix.value)));
 document.querySelectorAll('[name="mode"]').forEach(choix =>
     choix.addEventListener('change', () => jeu.changerMode(choix.value)));
+
+document.getElementById('secouer').addEventListener('change', (e) => jeu.changerSecouer(e.target.checked));
 
 surEnvoi('form-des', () => {
     const champ = document.getElementById('nb-des');

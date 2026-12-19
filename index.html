@@ -32,6 +32,7 @@
             </ul>
             <div class="actions">
                 <button type="button" id="btn-principal" class="validation">Lancer les paris</button>
+                <p id="aide-secouer" class="discret" hidden>ou secoue le téléphone</p>
                 <button type="button" id="corriger-pari" class="lien" hidden>← Corriger le dernier pari</button>
             </div>
         </main>
@@ -67,6 +68,11 @@
                         <button type="submit" class="validation">OK</button>
                     </div>
                 </form>
+
+                <label class="interrupteur">
+                    Secouer pour lancer
+                    <input type="checkbox" id="secouer" role="switch">
+                </label>
 
                 <hr class="separator">
 

@@ -16,6 +16,10 @@ export const etat = {
     mode: 'classique',
     // Réglage avancé : remplace le nombre de dés de la caisse
     nbDesManuel: null,
+    // Secouer le téléphone lance les dés
+    secouer: true,
+    // iPhone : l'autorisation a déjà été donnée une fois
+    mouvementAutorise: false,
     // 'paris', 'lancer' (les dés roulent) ou 'distribution'
     phase: 'paris',
     // Résultat de la dernière manche, voir regles.js
