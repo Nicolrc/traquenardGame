@@ -8,11 +8,11 @@ const jouer = (mode, caisse, paris, des) => calculerManche({
 });
 const fiche = (manches, joueur) => calculerStats(manches).find(s => s.joueur === joueur);
 
-const classique = creerManche(jouer('classique', 'moyenne', { A: 10, B: 11, C: 14 }, [2, 2, 5]), 'p1');
-const traquenard = creerManche(jouer('classique', 'moyenne', { A: 9, B: 12, C: 16 }, [3, 3, 3]), 'p1');
+const classique = creerManche(jouer('classique', 'grosse', { A: 9, B: 11, C: 5 }, [5, 5]), 'p1');
+const traquenard = creerManche(jouer('classique', 'grosse', { A: 9, B: 12, C: 16 }, [3, 3, 3]), 'p1');
 const donne = creerManche(
-    appliquerDistribution(jouer('donne', 'petite', { A: 7, B: 8, C: 3 }, [3, 4]), { B: 2 }), 'p2');
-const volee = creerManche(jouer('donne', 'moyenne', { A: 9, B: 11, C: 14 }, [3, 3, 5]), 'p2');
+    appliquerDistribution(jouer('donne', 'petite', { A: 7, B: 8, C: 3 }, [3, 4]), { B: 1 }), 'p2');
+const volee = creerManche(jouer('donne', 'grosse', { A: 7, B: 9, C: 12 }, [3, 3, 3]), 'p2');
 const tout = [classique, traquenard, donne, volee];
 
 test('Classique : ×2 venu du double, personne ne le provoque', () => {
@@ -21,6 +21,13 @@ test('Classique : ×2 venu du double, personne ne le provoque', () => {
     assert.equal(c.classique.x2Subis, 1);
     assert.deepEqual([c.classique.sansMultiplicateur, c.classique.avecMultiplicateur], [5, 5]);
     assert.ok(calculerStats([classique]).every(s => s.classique.x2Provoques === 0));
+});
+
+test('Classique : la moitié ne compte pas comme un multiplicateur', () => {
+    const manche = creerManche(jouer('classique', 'moyenne', { A: 7, B: 5, C: 8 }, [2, 2]), 'p1');
+    const c = fiche([manche], 'C');
+    assert.deepEqual([c.gorgees, c.plusGrosEcart], [4, 4]);
+    assert.deepEqual([c.classique.sansMultiplicateur, c.classique.avecMultiplicateur], [2, 2]);
 });
 
 test('Classique : ×3 subi, et provoqué', () => {
@@ -33,11 +40,11 @@ test('Classique : ×3 subi, et provoqué', () => {
 
 test('La Donne : gorgées données, reçues et écart', () => {
     const a = fiche([donne], 'A');
-    assert.deepEqual([a.donne.donnees, a.exacts], [2, 1]);
+    assert.deepEqual([a.donne.donnees, a.exacts], [1, 1]);
     const b = fiche([donne], 'B');
-    assert.equal(b.donne.recues, 2);
-    assert.deepEqual([...b.donne.donneurs], [['A', 2]]);
-    assert.equal(fiche([donne], 'C').donne.ecart, 4);
+    assert.equal(b.donne.recues, 1);
+    assert.deepEqual([...b.donne.donneurs], [['A', 1]]);
+    assert.equal(fiche([donne], 'C').donne.ecart, 2);
 });
 
 test('La Donne : distribution volée', () => {
@@ -48,7 +55,7 @@ test('La Donne : distribution volée', () => {
 
 test('Total de la partie : seulement les manches de cette partie', () => {
     assert.deepEqual(totauxPartie(tout, 'p1'), { C: 31, A: 0, B: 0 });
-    assert.deepEqual(totauxPartie(tout, 'p2'), { C: 10, B: 5, A: 3 });
+    assert.deepEqual(totauxPartie(tout, 'p2'), { C: 8, B: 4, A: 3 });
     assert.deepEqual(totauxPartie(tout, 'p3'), {});
 });
 

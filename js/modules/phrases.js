@@ -1,4 +1,5 @@
 // Les textes du résultat et des exemples de l'écran Règles : module pur, aucun accès au DOM.
+import { CAISSES, getSeuilBonus, moitie } from './regles.js';
 
 export const gorgeesTexte = (nombre) => `${nombre} gorgée${nombre > 1 ? 's' : ''}`;
 
@@ -6,6 +7,15 @@ const typeBonus = ({ des, bonusDes }) =>
     des.filter(de => de === bonusDes.valeur).length >= 3 ? 'brelan' : 'double';
 
 const nomBonus = (manche) => `${typeBonus(manche)} de ${manche.bonusDes.valeur}`;
+
+const estMoitie = (manche) => CAISSES[manche.caisse].echelle === 'moitie';
+
+// D'où viennent les gorgées bues par tous : « double de 5 », « moitié du double de 5 »
+function origineBonus(manche)
+{
+    const { bonusPourTous } = CAISSES[manche.caisse];
+    return `${bonusPourTous === 'moitie' ? 'moitié du ' : ''}${nomBonus(manche)}`;
+}
 
 const majuscule = (texte) => texte[0].toUpperCase() + texte.slice(1);
 
@@ -17,12 +27,12 @@ export function phraseSomme({ des, somme })
 // Ce que les dés changent pour la manche, ou '' s'il ne se passe rien de spécial
 export function phraseDes(manche)
 {
-    const { mode, bonusDes, exacts, multiplicateur } = manche;
+    const { mode, bonusDes, exacts, multiplicateur, gorgees } = manche;
     const exact = exacts[0];
 
     if(mode === 'classique')
     {
-        const effet = `Les gorgées sont ${multiplicateur === 3 ? 'triplées' : 'doublées'}.`;
+        const effet = { 1: 'Rien à multiplier en petite caisse.', 2: 'Les gorgées sont doublées.', 3: 'Les gorgées sont triplées.' }[multiplicateur];
         if(bonusDes.actif)
         {
             return `${majuscule(nomBonus(manche))}${exact ? ` et somme exacte de ${exact}` : ''} ! ${effet}`;
@@ -32,7 +42,9 @@ export function phraseDes(manche)
 
     if(bonusDes.actif)
     {
-        return `${majuscule(nomBonus(manche))} ! Tout le monde boit ${gorgeesTexte(bonusDes.valeur)}`
+        // Tout le monde a le même bonus
+        const [{ bonus }] = Object.values(gorgees);
+        return `${majuscule(nomBonus(manche))} ! Tout le monde boit ${gorgeesTexte(bonus)}`
             + (exact ? `, et ${exact} ne distribue rien.` : '.');
     }
     if(!exact)
@@ -56,7 +68,8 @@ export function phraseJoueur(manche, joueur)
 
     if(ecart > 0)
     {
-        const debut = `Tu as dit ${pari}, tu étais à ${ecart} du résultat.`;
+        const debut = `Tu as dit ${pari}, tu étais à ${manche.ecarts[joueur]} du résultat.`
+            + (estMoitie(manche) ? ` La moitié : ${ecart}.` : '');
         if(bonus > 0)
         {
             return `${debut} Avec le ${nomBonus(manche)} : ${ecart} + ${bonus} = ${total}.`;
@@ -80,35 +93,52 @@ export function texteBadge(manche)
     {
         return `×${manche.multiplicateur}`;
     }
-    return manche.mode === 'donne' && manche.bonusDes.actif
-        ? `${typeBonus(manche)} ${manche.bonusDes.valeur} pour tous`.toUpperCase()
-        : '';
+    if(manche.mode !== 'donne' || !manche.bonusDes.actif)
+    {
+        return '';
+    }
+    // On précise les gorgées quand ce n'est pas la valeur du dé : « DOUBLE 5 : 3 POUR TOUS »
+    const { valeur } = manche.bonusDes;
+    const [{ bonus }] = Object.values(manche.gorgees);
+    return `${typeBonus(manche)} ${valeur}${bonus === valeur ? '' : ` : ${bonus}`} pour tous`.toUpperCase();
 }
 
-// Le calcul d'un joueur, pour vérifier : « Pari 14, écart 3. Boit 3 × 2 = 6 »
+// Le calcul d'un joueur, pour vérifier : « Pari 5. Écart 7 → moitié : 4, puis × 2 = 8 »
 export function calculJoueur(manche, joueur)
 {
     const { ecart, bonus, distribuees, total } = manche.gorgees[joueur];
+    const { multiplicateur } = manche;
     const { pari } = manche.paris.find(p => p.joueur === joueur);
-    const debut = `Pari ${pari}, écart ${manche.ecarts[joueur]}.`;
-    if(total === 0)
+    const ecartReel = manche.ecarts[joueur];
+
+    if(ecart === 0)
     {
-        return debut;
+        const debut = `Pari ${pari}, écart ${ecartReel}.`;
+        if(bonus > 0)
+        {
+            return `${debut} Boit ${bonus} (${origineBonus(manche)})`;
+        }
+        return distribuees > 0 ? `${debut} Boit ${distribuees} (cadeau de ${manche.distribution.donneur})` : debut;
     }
 
-    const termes = [];
-    if(ecart > 0)
+    const debut = `Pari ${pari}. Écart ${ecartReel}${estMoitie(manche) ? ` → moitié : ${ecart}` : ''}`;
+    if(multiplicateur > 1)
     {
-        termes.push(manche.multiplicateur > 1 ? `${ecart} × ${manche.multiplicateur}` : String(ecart));
+        return `${debut}, puis × ${multiplicateur} = ${total}`;
     }
-    if(bonus > 0)
-    {
-        termes.push(`${bonus} (${typeBonus(manche)})`);
-    }
-    if(distribuees > 0)
-    {
-        termes.push(`${distribuees} (cadeau de ${manche.distribution.donneur})`);
-    }
-    const calcul = termes.length > 1 || (ecart > 0 && manche.multiplicateur > 1);
-    return `${debut} Boit ${termes.join(' + ')}${calcul ? ` = ${total}` : ''}`;
+    return bonus > 0 ? `${debut}, puis + ${bonus} (${origineBonus(manche)}) = ${total}` : debut;
+}
+
+// Le réglage en une ligne : « Petite caisse · moitié de l'écart · pas de multiplicateur · bonus au double »
+export function resumeCaisse({ caisse, mode, nbDes })
+{
+    const { nom, echelle, multiplicateur, distribution } = CAISSES[caisse];
+    return [
+        nom,
+        echelle === 'moitie' ? "moitié de l'écart" : 'écart entier',
+        mode === 'classique'
+            ? (multiplicateur ? "jusqu'à ×3" : 'pas de multiplicateur')
+            : `${gorgeesTexte(distribution)} à distribuer`,
+        `bonus au ${getSeuilBonus(nbDes) === 3 ? 'brelan' : 'double'}`
+    ].join(' · ');
 }

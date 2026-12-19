@@ -1,12 +1,10 @@
 // Écran des règles. Les valeurs viennent de CAISSES et de REFS, et les exemples
 // sont calculés par regles.js : changer une règle met cet écran à jour tout seul.
-import { etat, getNbDes } from './etat.js';
+import { etat } from './etat.js';
 import { gorgeesTexte, phraseDes, phraseJoueur, phraseSomme } from './phrases.js';
 import { REFS, messageRef } from './refs.js';
-import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus } from './regles.js';
+import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage } from './regles.js';
 import { UI, creer, creerBouton } from './ui.js';
-
-const nomBonus = (nbDes) => getSeuilBonus(nbDes) === 3 ? 'brelan' : 'double';
 
 function creerListe(textes, balise = 'ul')
 {
@@ -63,7 +61,7 @@ const parier = (nico, lea, max) => [
 
 function creerPrincipe()
 {
-    const { min, max } = getPlage(getNbDes());
+    const { min, max } = getPlage(etat.nbDes);
     return [
         creer('p', '', 'Devine la somme des dés. Le plus loin du résultat boit.'),
         creerListe([
@@ -77,14 +75,17 @@ function creerPrincipe()
     ];
 }
 
+const ECHELLES = { moitie: 'la moitié de son écart', entier: 'son écart' };
+const BONUS_POUR_TOUS = { un: '1 gorgée', moitie: 'la moitié du dé répété', valeur: 'la valeur du dé répété' };
+
 function creerCaisses()
 {
     const caisses = Object.entries(CAISSES);
     const lignes = [
-        ['Dés', c => c.nbDes],
-        ['Bonus des dés', c => nomBonus(c.nbDes)],
-        ['Multiplicateur max (Classique)', c => `×${c.multiplicateurMax}`],
-        ['Gorgées à distribuer (La Donne)', c => c.aDistribuer]
+        ['Le perdant boit', c => ECHELLES[c.echelle]],
+        ['Multiplicateur (Classique)', c => c.multiplicateur ? "jusqu'à ×3" : 'aucun'],
+        ['Gorgées à distribuer (La Donne)', c => c.distribution],
+        ['Bonus des dés, chacun boit (La Donne)', c => BONUS_POUR_TOUS[c.bonusPourTous]]
     ];
 
     const tableau = creer('table', 'tableau-caisses');
@@ -107,23 +108,19 @@ function creerCaisses()
         return ligne;
     }));
 
-    const elements = [
-        creer('p', '', 'Plus la caisse est grosse, plus ça tape.'),
+    return [
+        creer('p', '', 'Plus la caisse est grosse, plus ça tape. Le nombre de dés se règle à part, dans les paramètres.'),
         tableau,
-        creer('p', '', 'Double : au moins 2 dés identiques. Brelan : au moins 3 dés identiques.')
+        creer('p', '', "La moitié est toujours arrondie au-dessus : un écart de 7 donne 4 gorgées, un écart de 1 en donne 1."),
+        creer('p', '', 'Bonus des dés : un double avec 2 dés. À partir de 3 dés, il faut un brelan (au moins 3 dés identiques), une simple paire ne compte pas.')
     ];
-    if(etat.nbDesManuel !== null)
-    {
-        elements.push(creer('p', 'question', `Tu as réglé le nombre de dés à la main : ${getNbDes()}. Le bonus se fait au ${nomBonus(getNbDes())}.`));
-    }
-    return elements;
 }
 
 function creerClassique()
 {
     // Les caisses qui ne vont pas jusqu'au ×3
-    const limitees = Object.values(CAISSES).filter(c => c.multiplicateurMax < 3)
-        .map(c => `${c.nom} : ×${c.multiplicateurMax} maximum.`);
+    const limitees = Object.values(CAISSES).filter(c => !c.multiplicateur)
+        .map(c => `${c.nom} : rien n'est multiplié.`);
     return [
         creer('p', '', 'Le perdant boit son écart. Les dés peuvent faire grimper l\'addition :'),
         creerListe([
@@ -140,7 +137,7 @@ function creerClassique()
 function creerDonne()
 {
     const quantites = Object.values(CAISSES)
-        .map(c => `${c.nom.toLowerCase()} ${c.aDistribuer}`).join(', ');
+        .map(c => `${c.nom.toLowerCase()} ${c.distribution}`).join(', ');
     return [
         creer('p', '', 'Le perdant boit son écart, sans multiplicateur. Mais :'),
         creerListe([

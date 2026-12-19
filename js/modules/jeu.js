@@ -1,10 +1,11 @@
 import { animerDes, poserFace } from './animationDes.js';
 import { couronneSvg } from './chope.js';
 import { animerCompteur, creerCompteur } from './compteur.js';
-import { etat, getNbDes, getPari, getParieur, getTotal } from './etat.js';
+import { etat, getPari, getParieur, getTotal } from './etat.js';
 import { creerManche, totauxPartie } from './historique.js';
 import { Joueurs } from './joueurs.js';
-import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus, trouverBonus } from './regles.js';
+import { resumeCaisse } from './phrases.js';
+import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, trouverBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
 import { Secousse } from './secousse.js';
 import { Storage } from './storage.js';
@@ -28,7 +29,7 @@ export const jeu =
     ////////////////////////////////////////////////////////////////
     afficher()
     {
-        const nbDes = getNbDes();
+        const nbDes = etat.nbDes;
         document.getElementById('rappel').textContent =
             `${CAISSES[etat.caisse].nom} · ${MODES[etat.mode]} · ${nbDes} dé${nbDes > 1 ? 's' : ''}`;
 
@@ -44,7 +45,7 @@ export const jeu =
 
     afficherDes()
     {
-        const nbDes = getNbDes();
+        const nbDes = etat.nbDes;
         const lances = etat.des.length === nbDes;
         const faces = lances ? etat.des : Array(nbDes).fill(1);
         const valeurBonus = lances ? trouverBonus(faces).valeur : 0;
@@ -110,13 +111,9 @@ export const jeu =
         document.querySelector(`[name="caisse"][value="${etat.caisse}"]`).checked = true;
         document.querySelector(`[name="mode"][value="${etat.mode}"]`).checked = true;
 
-        const { multiplicateurMax, aDistribuer } = CAISSES[etat.caisse];
-        const bonus = getSeuilBonus(getNbDes()) === 3 ? 'brelan' : 'double';
-        document.getElementById('resume-caisse').textContent = etat.mode === 'classique'
-            ? `Bonus au ${bonus}, jusqu'à ×${multiplicateurMax}`
-            : `Bonus au ${bonus}, ${aDistribuer} gorgées à distribuer`;
+        document.getElementById('resume-caisse').textContent = resumeCaisse(etat);
         document.getElementById('secouer').checked = etat.secouer;
-        document.getElementById('nb-des').placeholder = `${getNbDes()} en ce moment`;
+        document.getElementById('nb-des').placeholder = `${etat.nbDes} en ce moment`;
     },
 
     afficherBoutonPrincipal()
@@ -134,7 +131,7 @@ export const jeu =
         }
         else if(pret)
         {
-            bouton.textContent = getNbDes() > 1 ? 'Lancer les dés' : 'Lancer le dé';
+            bouton.textContent = etat.nbDes > 1 ? 'Lancer les dés' : 'Lancer le dé';
         }
         else if(etat.joueurs.length < 2)
         {
@@ -208,10 +205,10 @@ export const jeu =
 
     demanderPari()
     {
-        const { min, max } = getPlage(getNbDes());
+        const { min, max } = getPlage(etat.nbDes);
         if(etat.joueurs.length > max - min + 1)
         {
-            UI.notifier('Trop de monde pour si peu de dés ! Prends une plus grosse caisse');
+            UI.notifier('Trop de monde pour si peu de dés ! Ajoute des dés dans les paramètres');
             return;
         }
 
@@ -278,7 +275,7 @@ export const jeu =
 
     async lancerLesDes()
     {
-        etat.des = Array.from({ length: getNbDes() }, () => Math.floor(Math.random() * 6) + 1);
+        etat.des = Array.from({ length: etat.nbDes }, () => Math.floor(Math.random() * 6) + 1);
         etat.resultat = calculerManche(etat);
 
         // Le menu et le bouton sont bloqués tant que les dés roulent
@@ -347,7 +344,7 @@ export const jeu =
 
     chargerReglages()
     {
-        const { caisse, mode, nbDesManuel, secouer, mouvementAutorise } = Storage.getParametres();
+        const { caisse, mode, nbDes, secouer, mouvementAutorise } = Storage.getParametres();
         // Activé par défaut, y compris pour ceux qui jouaient avant ce réglage
         etat.secouer = secouer !== false;
         etat.mouvementAutorise = mouvementAutorise === true;
@@ -360,24 +357,24 @@ export const jeu =
         {
             etat.mode = mode;
         }
-        if(Number.isInteger(nbDesManuel) && nbDesManuel >= 1 && nbDesManuel <= NB_DES_MAX)
+        if(Number.isInteger(nbDes) && nbDes >= 1 && nbDes <= NB_DES_MAX)
         {
-            etat.nbDesManuel = nbDesManuel;
+            etat.nbDes = nbDes;
         }
     },
 
     changerReglages(reglages)
     {
-        const avant = getNbDes();
+        const avant = etat.nbDes;
         Object.assign(etat, reglages);
         // Les paris posés ne valent plus rien si le nombre de dés change
-        if(getNbDes() !== avant && etat.paris.length > 0)
+        if(etat.nbDes !== avant && etat.paris.length > 0)
         {
             etat.paris = [];
             UI.notifier('Nombre de dés changé : on reprend les paris à zéro');
         }
-        const { caisse, mode, nbDesManuel, secouer, mouvementAutorise } = etat;
-        Storage.saveParametres({ caisse, mode, nbDesManuel, secouer, mouvementAutorise });
+        const { caisse, mode, nbDes, secouer, mouvementAutorise } = etat;
+        Storage.saveParametres({ caisse, mode, nbDes, secouer, mouvementAutorise });
         this.afficher();
     },
 
@@ -409,10 +406,9 @@ export const jeu =
         return this.autoriserSecousse();
     },
 
-    // Choisir une caisse remet son nombre de dés
     changerCaisse(caisse)
     {
-        this.changerReglages({ caisse, nbDesManuel: null });
+        this.changerReglages({ caisse });
     },
 
     changerMode(mode)
@@ -427,7 +423,7 @@ export const jeu =
             UI.notifier(`Choisis entre 1 et ${NB_DES_MAX} dés`);
             return false;
         }
-        this.changerReglages({ nbDesManuel: nbDes === CAISSES[etat.caisse].nbDes ? null : nbDes });
+        this.changerReglages({ nbDes });
         return true;
     }
 };

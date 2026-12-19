@@ -1,11 +1,19 @@
 // Règles du jeu : module pur, aucun accès au DOM ni au localStorage.
 import { trouverRefs } from './refs.js';
 
+// Les caisses ne changent pas le nombre de dés : elles changent l'échelle des gorgées.
+//  - echelle        : le perdant boit la 'moitie' de son écart, ou son écart 'entier'
+//  - multiplicateur : Classique, le bonus des dés et la somme exacte multiplient-ils ?
+//  - distribution   : La Donne, gorgées à distribuer pour une somme exacte
+//  - bonusPourTous  : La Donne, ce que chacun boit sur un bonus des dés :
+//                     'un' (1 gorgée), 'moitie' ou 'valeur' du dé répété
 export const CAISSES = {
-    petite:  { nom: 'Petite caisse',  nbDes: 2, multiplicateurMax: 2, aDistribuer: 2 },
-    moyenne: { nom: 'Moyenne caisse', nbDes: 3, multiplicateurMax: 3, aDistribuer: 3 },
-    grosse:  { nom: 'Grosse caisse',  nbDes: 4, multiplicateurMax: 3, aDistribuer: 5 }
+    petite:  { nom: 'Petite caisse',  echelle: 'moitie', multiplicateur: false, distribution: 1, bonusPourTous: 'un' },
+    moyenne: { nom: 'Moyenne caisse', echelle: 'moitie', multiplicateur: true,  distribution: 2, bonusPourTous: 'moitie' },
+    grosse:  { nom: 'Grosse caisse',  echelle: 'entier', multiplicateur: true,  distribution: 3, bonusPourTous: 'valeur' }
 };
+
+export const NB_DES_DEFAUT = 2;
 
 export const MODES = {
     classique: 'Classique',
@@ -18,10 +26,16 @@ export function getPlage(nbDes)
     return { min: nbDes, max: nbDes * 6 };
 }
 
-// Double jusqu'à 3 dés, brelan à partir de 4
+// Toujours arrondie au-dessus : un écart de 1 donne 1 gorgée
+export function moitie(nombre)
+{
+    return Math.ceil(nombre / 2);
+}
+
+// Double avec 2 dés, brelan à partir de 3
 export function getSeuilBonus(nbDes)
 {
-    return nbDes >= 4 ? 3 : 2;
+    return nbDes >= 3 ? 3 : 2;
 }
 
 export function trouverBonus(des)
@@ -36,6 +50,16 @@ export function trouverBonus(des)
         }
     }
     return { actif: false, valeur: 0 };
+}
+
+// La Donne : ce que chacun boit quand les dés font un bonus
+function gorgeesPourTous({ actif, valeur }, { bonusPourTous })
+{
+    if(!actif)
+    {
+        return 0;
+    }
+    return { un: 1, moitie: moitie(valeur), valeur }[bonusPourTous];
 }
 
 // Recalcule les totaux et les refs à partir du détail par source
@@ -78,18 +102,21 @@ export function calculerManche({ paris, des, mode, caisse })
     const exactTrouve = exacts.length > 0;
 
     let multiplicateur = 1;
-    if(mode === 'classique')
+    if(mode === 'classique' && reglages.multiplicateur)
     {
         multiplicateur += (bonusDes.actif ? 1 : 0) + (exactTrouve ? 1 : 0);
-        multiplicateur = Math.min(multiplicateur, reglages.multiplicateurMax);
     }
 
-    // ecart est compté avant multiplicateur : total = ecart × multiplicateur + bonus + distribuees
+    // Dans gorgees, ecart est ce que coûte l'écart : déjà divisé par 2 si la caisse le demande,
+    // mais avant le multiplicateur. L'écart lui-même est dans ecarts.
+    // total = ecart × multiplicateur + bonus + distribuees
+    const gorgeesEcart = reglages.echelle === 'moitie' ? moitie(pireEcart) : pireEcart;
+    const bonus = mode === 'donne' ? gorgeesPourTous(bonusDes, reglages) : 0;
     const gorgees = {};
     paris.forEach(({ joueur }) => {
         gorgees[joueur] = {
-            ecart: perdants.includes(joueur) ? ecarts[joueur] : 0,
-            bonus: mode === 'donne' && bonusDes.actif ? bonusDes.valeur : 0,
+            ecart: perdants.includes(joueur) ? gorgeesEcart : 0,
+            bonus,
             distribuees: 0
         };
     });
@@ -112,7 +139,7 @@ export function calculerManche({ paris, des, mode, caisse })
         multiplicateur,
         gorgees,
         aDistribuer: donneExacte && !bonusDes.actif && quelquUnAServir
-            ? { joueur: exacts[0], quantite: reglages.aDistribuer, interdits: [...perdants] }
+            ? { joueur: exacts[0], quantite: reglages.distribution, interdits: [...perdants] }
             : null,
         distribution: null,
         distributionVolee: donneExacte && bonusDes.actif ? exacts[0] : null,

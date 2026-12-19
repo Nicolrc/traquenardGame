@@ -9,6 +9,8 @@ const SEUIL_ASSIS = 10;
 const SEUIL_PORTAIL = { petit: 5, grand: 7 };
 const GORGEES_RUSSIE = 7;
 
+// Rien à afficher en petite caisse, où rien n'est multiplié
+const fois = ({ multiplicateur }) => multiplicateur > 1 ? ` ×${multiplicateur}` : '';
 const joueursDe = (m) => Object.keys(m.gorgees);
 const pireEcart = (m) => Math.max(0, ...m.perdants.map(j => m.ecarts[j]));
 const grosBuveurs = (m) => joueursDe(m).filter(j => m.gorgees[j].total >= SEUIL_ASSIS);
@@ -20,8 +22,7 @@ export const REFS = [
         nom: 'Traquenard',
         situation: 'Classique : bonus des dés et somme exacte en même temps.',
         priorite: 1,
-        // En petite caisse, le multiplicateur est limité à ×2
-        message: (m) => `Aïe aïe aïe, traquenard ! ×${m.multiplicateur}`,
+        message: (m) => `Aïe aïe aïe, traquenard !${fois(m)}`,
         condition: (m) => m.mode === 'classique' && m.bonusDes.actif && m.exacts.length > 0,
         concernes: (m) => m.perdants
     },
@@ -48,7 +49,7 @@ export const REFS = [
         nom: 'Double impact',
         situation: 'Classique : bonus des dés, sans somme exacte.',
         priorite: 2,
-        message: 'Double impact ! ×2',
+        message: (m) => `Double impact !${fois(m)}`,
         condition: (m) => m.mode === 'classique' && m.bonusDes.actif && m.exacts.length === 0,
         concernes: (m) => m.perdants
     },

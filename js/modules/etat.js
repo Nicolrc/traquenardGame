@@ -1,4 +1,4 @@
-import { CAISSES } from './regles.js';
+import { NB_DES_DEFAUT } from './regles.js';
 
 // Tout l'état de la partie est ici : les fonctions d'affichage ne font que le relire.
 export const etat = {
@@ -14,8 +14,7 @@ export const etat = {
     totaux: {},
     caisse: 'moyenne',
     mode: 'classique',
-    // Réglage avancé : remplace le nombre de dés de la caisse
-    nbDesManuel: null,
+    nbDes: NB_DES_DEFAUT,
     // Secouer le téléphone lance les dés
     secouer: true,
     // iPhone : l'autorisation a déjà été donnée une fois
@@ -25,11 +24,6 @@ export const etat = {
     // Résultat de la dernière manche, voir regles.js
     resultat: null
 };
-
-export function getNbDes()
-{
-    return etat.nbDesManuel ?? CAISSES[etat.caisse].nbDes;
-}
 
 export function getPari(joueur)
 {
