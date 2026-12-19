@@ -17,6 +17,7 @@ EcranStats.init();
 EcranRegles.init();
 Joueurs.init();
 jeu.chargerReglages();
+jeu.chargerTotaux();
 Joueurs.afficher();
 jeu.afficher();
 
@@ -88,5 +89,13 @@ distribution.addEventListener('close', () => {
 surClic('pourquoi', () => EcranRegles.ouvrir());
 surClic('btn-sante', () => {
     UI.fermer('dialog-resultat');
-    jeu.etapeSuivante();
+    jeu.mancheSuivante();
+});
+// Quelle que soit la façon de fermer (Santé, Échap, le fond), les compteurs montent
+document.getElementById('dialog-resultat').addEventListener('close', () => jeu.animerTotaux());
+
+// === Stats : les effacer remet aussi les compteurs à jour ===
+document.getElementById('dialog-stats').addEventListener('close', () => {
+    jeu.chargerTotaux();
+    jeu.afficherJoueurs();
 });

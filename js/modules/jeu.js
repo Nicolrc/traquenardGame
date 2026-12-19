@@ -1,6 +1,8 @@
 import { animerDes, poserFace } from './animationDes.js';
-import { etat, getNbDes, getPari, getParieur } from './etat.js';
-import { creerManche } from './historique.js';
+import { couronneSvg } from './chope.js';
+import { animerCompteur, creerCompteur } from './compteur.js';
+import { etat, getNbDes, getPari, getParieur, getTotal } from './etat.js';
+import { creerManche, totauxPartie } from './historique.js';
 import { Joueurs } from './joueurs.js';
 import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus, trouverBonus } from './regles.js';
 import { ouvrirDistribution, ouvrirResultat } from './resultat.js';
@@ -11,10 +13,14 @@ import { garderEcranAllume } from './veille.js';
 const NB_DES_MAX = 6;
 // Un double toucher ne doit pas parier aussi pour le joueur suivant
 const DELAI_ENTRE_PARIS = 300;
+const PAUSE_COMPTEURS = 1300;
 
 // Orchestration de la manche et affichage de l'écran principal
 export const jeu =
 {
+    // Compteurs de gorgées affichés : joueur → éléments de compteur.js
+    compteurs: new Map(),
+
     ////////////////////////////////////////////////////////////////
     // Affichage
     ////////////////////////////////////////////////////////////////
@@ -50,16 +56,51 @@ export const jeu =
     afficherJoueurs()
     {
         const parieur = getParieur();
+        const maximum = Math.max(0, ...etat.joueurs.map(getTotal));
         document.getElementById('joueurs-manche').replaceChildren(...etat.joueurs.map((joueur, index) => {
             const ligne = creer('li', joueur === parieur ? 'a-son-tour' : '');
             const nom = creer('span', 'nom', joueur);
+            // Couronne pour celui qui a le plus bu
+            if(maximum > 0 && getTotal(joueur) === maximum)
+            {
+                const couronne = creer('span', 'couronne');
+                couronne.innerHTML = couronneSvg();
+                couronne.setAttribute('role', 'img');
+                couronne.setAttribute('aria-label', 'A le plus bu');
+                nom.append(couronne);
+            }
+
+            const pari = creer('span', 'pari', `Pari : ${getPari(joueur) ?? '–'}`);
             if(index === 0)
             {
-                nom.append(creer('span', 'etiquette', 'La main'));
+                pari.append(creer('span', 'etiquette', 'La main'));
             }
-            ligne.append(nom, creer('span', '', String(getPari(joueur) ?? '–')));
+            const infos = creer('div', 'infos');
+            infos.append(nom, pari);
+
+            const compteur = creerCompteur(getTotal(joueur));
+            this.compteurs.set(joueur, compteur);
+            ligne.append(infos, compteur.total, compteur.mini, compteur.chope);
             return ligne;
         }));
+    },
+
+    // Relit les gorgées de la partie dans l'historique
+    chargerTotaux()
+    {
+        etat.totaux = totauxPartie(Storage.getHistorique(), Storage.getPartieId());
+    },
+
+    // Après une manche : fait monter les compteurs de ceux qui ont bu
+    async animerTotaux()
+    {
+        const avant = etat.totaux;
+        this.chargerTotaux();
+        await Promise.all(etat.joueurs
+            .filter(joueur => getTotal(joueur) > (avant[joueur] ?? 0))
+            .map(joueur => animerCompteur(this.compteurs.get(joueur), avant[joueur] ?? 0, getTotal(joueur))));
+        // La couronne a peut-être changé de tête
+        this.afficherJoueurs();
     },
 
     afficherReglages()
@@ -130,6 +171,17 @@ export const jeu =
         else
         {
             this.lancerLesDes();
+        }
+    },
+
+    // Après « Santé ! » : on laisse voir les compteurs monter, puis on enchaîne sur les paris
+    async mancheSuivante()
+    {
+        await new Promise(fin => setTimeout(fin, PAUSE_COMPTEURS));
+        // Entre-temps, quelqu'un a pu ouvrir un menu ou commencer les paris
+        if(!document.querySelector('dialog[open]') && etat.paris.length === 0)
+        {
+            this.etapeSuivante();
         }
     },
 
@@ -260,6 +312,7 @@ export const jeu =
     nouvellePartie()
     {
         Storage.nouvellePartie();
+        this.chargerTotaux();
         etat.paris = [];
         etat.des = [];
         etat.resultat = null;

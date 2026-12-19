@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculerManche, appliquerDistribution } from '../js/modules/regles.js';
-import { calculerStats, convertirAnciennes, creerManche, filtrer, oublierJoueur, trouverTitres } from '../js/modules/historique.js';
+import { calculerStats, convertirAnciennes, creerManche, filtrer, oublierJoueur, totauxPartie, trouverTitres } from '../js/modules/historique.js';
 
 const jouer = (mode, caisse, paris, des) => calculerManche({
     mode, caisse, des, paris: Object.entries(paris).map(([joueur, pari]) => ({ joueur, pari }))
@@ -44,6 +44,12 @@ test('La Donne : distribution volée', () => {
     assert.equal(fiche([volee], 'B').donne.volees, 1);
     const c = fiche([volee], 'C');
     assert.deepEqual([c.donne.ecart, c.donne.bonus], [3, 3]);
+});
+
+test('Total de la partie : seulement les manches de cette partie', () => {
+    assert.deepEqual(totauxPartie(tout, 'p1'), { C: 31, A: 0, B: 0 });
+    assert.deepEqual(totauxPartie(tout, 'p2'), { C: 10, B: 5, A: 3 });
+    assert.deepEqual(totauxPartie(tout, 'p3'), {});
 });
 
 test('Filtres et titres', () => {

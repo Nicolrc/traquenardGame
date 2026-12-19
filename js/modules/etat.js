@@ -10,6 +10,8 @@ export const etat = {
     paris: [],
     // Dernier lancer
     des: [],
+    // Gorgées bues dans la partie, telles qu'affichées : { joueur: total }
+    totaux: {},
     caisse: 'moyenne',
     mode: 'classique',
     // Réglage avancé : remplace le nombre de dés de la caisse
@@ -28,6 +30,11 @@ export function getNbDes()
 export function getPari(joueur)
 {
     return etat.paris.find(p => p.joueur === joueur)?.pari;
+}
+
+export function getTotal(joueur)
+{
+    return Object.hasOwn(etat.totaux, joueur) ? etat.totaux[joueur] : 0;
 }
 
 // Le prochain joueur qui doit parier

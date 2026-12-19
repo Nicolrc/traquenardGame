@@ -141,6 +141,12 @@ export function calculerStats(manches)
     return [...parJoueur.values()].sort((a, b) => b.gorgees - a.gorgees || a.joueur.localeCompare(b.joueur));
 }
 
+// Total bu par chaque joueur dans une partie : { joueur: gorgées }
+export function totauxPartie(historique, partieId)
+{
+    return Object.fromEntries(calculerStats(filtrer(historique, { partieId })).map(s => [s.joueur, s.gorgees]));
+}
+
 const TITRES = [
     { nom: 'La plus grosse caisse', unites: ['gorgée', 'gorgées'], valeur: (s) => s.gorgees },
     { nom: 'Le devin', unites: ['somme exacte', 'sommes exactes'], valeur: (s) => s.exacts },
