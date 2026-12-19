@@ -1,46 +1,48 @@
-import { gorgeesTexte, phraseDes, phraseJoueur, phraseSomme, phraseTranquilles } from './phrases.js';
-import { MESSAGE_PAR_DEFAUT, getRef, messageRef } from './refs.js';
+import { DES_SVG } from './desSvg.js';
+import { calculJoueur, gorgeesTexte, phraseDes, texteBadge } from './phrases.js';
+import { getRef, messageRef } from './refs.js';
 import { UI, creer, creerBouton } from './ui.js';
 
-// Un encadré par joueur qui boit, le plus assoiffé en premier
-export function creerBuveurs(resultat)
+// Au-delà, on écrit un peu plus petit pour que tout le monde tienne à l'écran
+const MAX_GROS_BUVEURS = 4;
+
+// Qui boit, et combien : le reste est replié dans « Voir le détail »
+export function ouvrirResultat(resultat)
 {
-    const surNom = resultat.refs.map(getRef).filter(ref => ref.surNom);
+    const element = (id) => document.getElementById(id);
+
+    element('resultat-des').replaceChildren(...resultat.des.map(face => {
+        const de = creer('span', 'mini-de');
+        de.innerHTML = DES_SVG[face];
+        return de;
+    }));
+    element('resultat-somme').textContent = `= ${resultat.somme}`;
+
+    // Une seule ref, la plus importante. Les autres sont quand même comptées dans les stats.
+    const [ref] = resultat.refs.map(getRef);
+    element('resultat-ref').textContent = ref ? messageRef(ref, resultat) : '';
+
     const buveurs = resultat.paris
         .map(({ joueur }) => ({ joueur, total: resultat.gorgees[joueur].total }))
         .filter(({ total }) => total > 0)
         .sort((a, b) => b.total - a.total);
-
-    const liste = creer('ul', 'buveurs');
-    liste.append(...buveurs.map(({ joueur, total }) => {
-        const ligne = creer('li', resultat.perdants.includes(joueur) ? 'perdant' : '');
-        ligne.append(creer('h3', '', `${joueur} boit ${gorgeesTexte(total)}`));
-        surNom.filter(ref => ref.concernes(resultat).includes(joueur))
-            .forEach(ref => ligne.append(creer('span', 'etiquette', messageRef(ref, resultat))));
-        ligne.append(creer('p', '', phraseJoueur(resultat, joueur)));
+    element('resultat-buveurs').classList.toggle('nombreux', buveurs.length > MAX_GROS_BUVEURS);
+    element('resultat-buveurs').replaceChildren(...buveurs.map(({ joueur, total }) => {
+        const ligne = creer('li');
+        const nombre = creer('strong', '', String(total));
+        nombre.setAttribute('aria-label', gorgeesTexte(total));
+        ligne.append(creer('span', 'nom', joueur), nombre);
         return ligne;
     }));
-    return liste;
-}
+    element('resultat-badge').textContent = texteBadge(resultat);
 
-export function ouvrirResultat(resultat)
-{
-    const refs = resultat.refs.map(getRef);
-    const [titre, ...autres] = refs.filter(ref => !ref.surNom);
-    const ecrire = (id, texte) => {
-        document.getElementById(id).textContent = texte;
-    };
-
-    ecrire('titre-resultat', titre ? messageRef(titre, resultat) : MESSAGE_PAR_DEFAUT);
-    document.getElementById('resultat-refs').replaceChildren(
-        ...autres.map(ref => creer('span', 'etiquette', messageRef(ref, resultat))));
-    ecrire('resultat-somme', phraseSomme(resultat));
-    ecrire('resultat-des', phraseDes(resultat));
-
-    document.getElementById('resultat-joueurs').replaceChildren(creerBuveurs(resultat));
-
-    ecrire('resultat-tranquilles', phraseTranquilles(resultat));
-    ecrire('resultat-suite', `${resultat.prochainALaMain} reprend la main.`);
+    element('resultat-detail').open = false;
+    element('detail-des').textContent = phraseDes(resultat);
+    element('detail-joueurs').replaceChildren(...resultat.paris.map(({ joueur }) => {
+        const ligne = creer('li');
+        ligne.append(creer('strong', '', joueur), creer('span', '', calculJoueur(resultat, joueur)));
+        return ligne;
+    }));
     UI.ouvrir('dialog-resultat');
 }
 

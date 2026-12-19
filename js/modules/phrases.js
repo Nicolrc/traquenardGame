@@ -1,12 +1,11 @@
-// Les phrases de l'écran de résultat : module pur, aucun accès au DOM.
+// Les textes du résultat et des exemples de l'écran Règles : module pur, aucun accès au DOM.
 
 export const gorgeesTexte = (nombre) => `${nombre} gorgée${nombre > 1 ? 's' : ''}`;
 
-function nomBonus({ des, bonusDes })
-{
-    const identiques = des.filter(de => de === bonusDes.valeur).length;
-    return `${identiques >= 3 ? 'brelan' : 'double'} de ${bonusDes.valeur}`;
-}
+const typeBonus = ({ des, bonusDes }) =>
+    des.filter(de => de === bonusDes.valeur).length >= 3 ? 'brelan' : 'double';
+
+const nomBonus = (manche) => `${typeBonus(manche)} de ${manche.bonusDes.valeur}`;
 
 const majuscule = (texte) => texte[0].toUpperCase() + texte.slice(1);
 
@@ -74,14 +73,42 @@ export function phraseJoueur(manche, joueur)
     return `Tu as dit ${pari}. C'est la faute du ${nomBonus(manche)}.`;
 }
 
-// Ceux qui ne boivent pas, ou '' si tout le monde boit
-export function phraseTranquilles({ paris, gorgees })
+// Le petit badge du résultat, ou '' sans bonus
+export function texteBadge(manche)
 {
-    const tranquilles = paris.filter(({ joueur }) => gorgees[joueur].total === 0);
-    if(tranquilles.length === 0)
+    if(manche.multiplicateur > 1)
     {
-        return '';
+        return `×${manche.multiplicateur}`;
     }
-    const noms = tranquilles.map(({ joueur, pari }) => `${joueur} (${pari})`).join(', ');
-    return tranquilles.length > 1 ? `Les autres sont tranquilles : ${noms}.` : `${noms} est tranquille.`;
+    return manche.mode === 'donne' && manche.bonusDes.actif
+        ? `${typeBonus(manche)} ${manche.bonusDes.valeur} pour tous`.toUpperCase()
+        : '';
+}
+
+// Le calcul d'un joueur, pour vérifier : « Pari 14, écart 3. Boit 3 × 2 = 6 »
+export function calculJoueur(manche, joueur)
+{
+    const { ecart, bonus, distribuees, total } = manche.gorgees[joueur];
+    const { pari } = manche.paris.find(p => p.joueur === joueur);
+    const debut = `Pari ${pari}, écart ${manche.ecarts[joueur]}.`;
+    if(total === 0)
+    {
+        return debut;
+    }
+
+    const termes = [];
+    if(ecart > 0)
+    {
+        termes.push(manche.multiplicateur > 1 ? `${ecart} × ${manche.multiplicateur}` : String(ecart));
+    }
+    if(bonus > 0)
+    {
+        termes.push(`${bonus} (${typeBonus(manche)})`);
+    }
+    if(distribuees > 0)
+    {
+        termes.push(`${distribuees} (cadeau de ${manche.distribution.donneur})`);
+    }
+    const calcul = termes.length > 1 || (ecart > 0 && manche.multiplicateur > 1);
+    return `${debut} Boit ${termes.join(' + ')}${calcul ? ` = ${total}` : ''}`;
 }

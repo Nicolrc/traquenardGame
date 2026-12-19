@@ -1,11 +1,10 @@
 // Les refs du groupe. Pour en ajouter une : une ligne de plus dans le tableau.
 //  - nom       : version courte pour la fiche de stats
 //  - situation : quand elle se déclenche, affiché dans l'écran Règles
-//  - priorite  : 1 = la plus importante (elle devient le titre du résultat)
+//  - priorite  : 1 = la plus importante (la seule affichée dans le résultat)
 //  - message   : un texte, ou une fonction qui reçoit la manche
 //  - condition : la manche déclenche-t-elle la ref ?
 //  - concernes : les joueurs à qui on compte la ref dans les stats
-//  - surNom    : true = étiquette à côté du nom du joueur, jamais en titre
 const SEUIL_ASSIS = 10;
 const SEUIL_PORTAIL = { petit: 5, grand: 7 };
 const GORGEES_RUSSIE = 7;
@@ -14,8 +13,6 @@ const joueursDe = (m) => Object.keys(m.gorgees);
 const pireEcart = (m) => Math.max(0, ...m.perdants.map(j => m.ecarts[j]));
 const grosBuveurs = (m) => joueursDe(m).filter(j => m.gorgees[j].total >= SEUIL_ASSIS);
 const septGorgees = (m) => joueursDe(m).filter(j => m.gorgees[j].total === GORGEES_RUSSIE);
-
-export const MESSAGE_PAR_DEFAUT = "Jusqu'ici tout va bien !";
 
 export const REFS = [
     {
@@ -103,12 +100,11 @@ export const REFS = [
     {
         id: 'russie',
         nom: 'Bons baisers de Russie',
-        situation: `Un joueur boit exactement ${GORGEES_RUSSIE} gorgées (affiché à côté de son nom).`,
+        situation: `Un joueur boit exactement ${GORGEES_RUSSIE} gorgées.`,
         priorite: 8,
         message: 'Bons baisers de Russie !',
         condition: (m) => septGorgees(m).length > 0,
-        concernes: septGorgees,
-        surNom: true
+        concernes: septGorgees
     }
 ];
 

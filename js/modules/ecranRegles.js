@@ -1,10 +1,9 @@
 // Écran des règles. Les valeurs viennent de CAISSES et de REFS, et les exemples
 // sont calculés par regles.js : changer une règle met cet écran à jour tout seul.
 import { etat, getNbDes } from './etat.js';
-import { phraseDes, phraseSomme } from './phrases.js';
+import { gorgeesTexte, phraseDes, phraseJoueur, phraseSomme } from './phrases.js';
 import { REFS, messageRef } from './refs.js';
 import { CAISSES, MODES, appliquerDistribution, calculerManche, getPlage, getSeuilBonus } from './regles.js';
-import { creerBuveurs } from './resultat.js';
 import { UI, creer, creerBouton } from './ui.js';
 
 const nomBonus = (nbDes) => getSeuilBonus(nbDes) === 3 ? 'brelan' : 'double';
@@ -16,7 +15,27 @@ function creerListe(textes, balise = 'ul')
     return liste;
 }
 
-// Joue une vraie manche avec les règles du jeu et l'affiche comme l'écran de résultat
+// Un encadré par joueur qui boit, avec l'explication, le plus assoiffé en premier
+function creerBuveurs(resultat)
+{
+    const buveurs = resultat.paris
+        .map(({ joueur }) => ({ joueur, total: resultat.gorgees[joueur].total }))
+        .filter(({ total }) => total > 0)
+        .sort((a, b) => b.total - a.total);
+
+    const liste = creer('ul', 'buveurs');
+    liste.append(...buveurs.map(({ joueur, total }) => {
+        const ligne = creer('li', resultat.perdants.includes(joueur) ? 'perdant' : '');
+        ligne.append(
+            creer('h3', '', `${joueur} boit ${gorgeesTexte(total)}`),
+            creer('p', '', phraseJoueur(resultat, joueur))
+        );
+        return ligne;
+    }));
+    return liste;
+}
+
+// Joue une vraie manche avec les règles du jeu et l'explique
 function creerExemple(titre, mode, paris, des, distribuerA = null)
 {
     let resultat = calculerManche({ mode, caisse: 'moyenne', paris, des });
@@ -145,7 +164,7 @@ function creerRefs()
         liste.append(bloc);
     });
     return [
-        creer('p', '', 'Des clins d\'œil, pas des gages. La plus importante s\'affiche en titre du résultat.'),
+        creer('p', '', 'Des clins d\'œil, pas des gages. Le résultat n\'affiche que la plus importante, mais toutes comptent dans les stats.'),
         liste
     ];
 }

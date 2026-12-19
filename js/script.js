@@ -85,8 +85,6 @@ distribution.addEventListener('close', () => {
 });
 
 // === Résultat ===
-// Les règles s'ouvrent par-dessus : en les fermant, on revient au résultat
-surClic('pourquoi', () => EcranRegles.ouvrir());
 surClic('btn-sante', () => {
     UI.fermer('dialog-resultat');
     jeu.mancheSuivante();

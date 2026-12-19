@@ -134,19 +134,21 @@
         </dialog>
 
         <!-- Résultat de la manche -->
-        <dialog id="dialog-resultat" class="tiroir" aria-labelledby="titre-resultat">
+        <dialog id="dialog-resultat" class="tiroir" aria-label="Résultat de la manche">
             <div class="vue">
-                <h2 id="titre-resultat"></h2>
-                <div id="resultat-refs"></div>
-                <div>
+                <div class="resultat-haut">
+                    <div id="resultat-des"></div>
                     <p id="resultat-somme"></p>
-                    <p id="resultat-des"></p>
                 </div>
-                <div id="resultat-joueurs"></div>
-                <p id="resultat-tranquilles"></p>
-                <button type="button" id="pourquoi" class="lien">Pourquoi ?</button>
+                <p id="resultat-ref"></p>
+                <ul id="resultat-buveurs"></ul>
+                <p id="resultat-badge"></p>
+                <details id="resultat-detail">
+                    <summary class="lien">Voir le détail</summary>
+                    <p id="detail-des"></p>
+                    <ul id="detail-joueurs"></ul>
+                </details>
                 <div class="pied">
-                    <p id="resultat-suite" class="discret"></p>
                     <button type="button" id="btn-sante" class="validation" autofocus>Santé ! 🍻</button>
                 </div>
             </div>
