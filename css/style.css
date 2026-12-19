@@ -263,12 +263,34 @@ input:focus-visible
 
 .roule
 {
-    animation: rouler 1s linear;
+    animation: sauter 1.2s linear;
+    /* Dés en 3D : donne la profondeur, et la taille du dé au cube (cqw) */
+    perspective: 500px;
+    container-type: inline-size;
 }
 
 .roule:nth-child(even)
 {
-    animation-name: rouler-inverse;
+    animation-name: sauter-inverse;
+}
+
+/* Le cube n'existe que pendant le lancer, voir animationDes.js */
+.cube
+{
+    position: relative;
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    /* Reculé d'un demi-dé : la face de devant a la même taille que le dé à plat */
+    transform: translateZ(-50cqw) rotateX(var(--fin-x)) rotateY(var(--fin-y));
+    animation: rouler 1.2s cubic-bezier(.3, .3, .4, 1);
+}
+
+.face
+{
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    transform: rotateX(var(--x)) rotateY(var(--y)) translateZ(50cqw);
 }
 
 .rebond
@@ -283,22 +305,27 @@ input:focus-visible
 
 @keyframes rouler
 {
-    0%   { transform: none; }
-    15%  { transform: translate(-6px, -22px) rotate(90deg); }
-    35%  { transform: translate(7px, 6px) rotate(220deg); }
-    55%  { transform: translate(-5px, -16px) rotate(380deg); }
-    75%  { transform: translate(6px, 4px) rotate(540deg); }
-    100% { transform: translateY(-14px) rotate(720deg); }
+    from { transform: translateZ(-50cqw) rotateX(var(--debut-x)) rotateY(var(--debut-y)); }
 }
 
-@keyframes rouler-inverse
+@keyframes sauter
 {
     0%   { transform: none; }
-    20%  { transform: translate(7px, 8px) rotate(-120deg); }
-    40%  { transform: translate(-6px, -20px) rotate(-260deg); }
-    60%  { transform: translate(5px, 5px) rotate(-420deg); }
-    80%  { transform: translate(-6px, -12px) rotate(-580deg); }
-    100% { transform: translateY(-14px) rotate(-720deg); }
+    15%  { transform: translate(-6px, -22px); }
+    35%  { transform: translate(7px, 6px); }
+    55%  { transform: translate(-5px, -16px); }
+    75%  { transform: translate(6px, 4px); }
+    100% { transform: translateY(-14px); }
+}
+
+@keyframes sauter-inverse
+{
+    0%   { transform: none; }
+    20%  { transform: translate(7px, 8px); }
+    40%  { transform: translate(-6px, -20px); }
+    60%  { transform: translate(5px, 5px); }
+    80%  { transform: translate(-6px, -12px); }
+    100% { transform: translateY(-14px); }
 }
 
 @keyframes rebondir

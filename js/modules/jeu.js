@@ -1,5 +1,4 @@
-import { animerDes } from './animationDes.js';
-import { DES_SVG } from './desSvg.js';
+import { animerDes, poserFace } from './animationDes.js';
 import { etat, getNbDes, getPari, getParieur } from './etat.js';
 import { creerManche } from './historique.js';
 import { Joueurs } from './joueurs.js';
@@ -41,7 +40,7 @@ export const jeu =
         const valeurBonus = lances ? trouverBonus(faces).valeur : 0;
         document.querySelector('.des').replaceChildren(...faces.map(face => {
             const de = creer('div', face === valeurBonus ? 'de gagnant' : 'de');
-            de.innerHTML = DES_SVG[face];
+            poserFace(de, face);
             return de;
         }));
     },
